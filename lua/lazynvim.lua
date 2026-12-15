@@ -41,46 +41,64 @@ map_lazy_keys()
 
 -- Plugins
 local plugin_modules = {
-	"anyjump",
+	---------------
+	--  Editing  --
+	---------------
 	"autopairs",
-	-- "blinkcmp",
-	-- "cmp-lsp-rimels",
-	"bufferline",
-	-- "nvimcmp",
-	"coc",
-	"colorizer",
-	"colorscheme",
 	"comment",
-	"conform",
-	"dashboard",
 	"flash",
-	"fold",
+	"multicursors",
+	"surround",
+
+	----------------
+	--  Language  --
+	----------------
+	"coc",
+	"lsp",
+	"ultisnips",
+	"markdown",
+	"tex",
+	"treesitter",
+	"conform",
+	-- "luasnip",
+
+	------------------
+	--  Navigation  --
+	------------------
+	"anyjump",
 	"fzf",
+	"telescope",
+
+	-----------
+	--  Git  --
+	-----------
 	"git",
+
+	----------
+	--  UI  --
+	----------
+	"bufferline",
+	"colorscheme",
+	"colorizer",
+	"dashboard",
+	"fold",
 	"hlchunk",
 	"hlslens",
-	"lsp",
-	-- "luasnip",
-	"markdown",
-	"multicursors",
-	"neoclip",
 	"notify",
-	-- "nvimtree",
-	-- "scrollbar",
-	"snacks",
+	"scrollbar",
 	"statuscolumn",
 	"statusline",
-	"surround",
-	"tabular",
-	"telescope",
-	"tex",
-	-- "translate",
-	"treesitter",
-	"ultisnips",
 	"undotree",
 	"whichkey",
 	"wildmenu",
-	-- "winbar",
+
+	-----------------
+	--  Utilities  --
+	-----------------
+	"neoclip",
+	"tabular",
+	"snacks",
+	-- "nvimtree",
 }
 
 -- Safely require plugin modules

@@ -3,44 +3,37 @@
 
 return {
 	"petertriho/nvim-scrollbar",
+
+	event = { "BufReadPost", "BufNewFile" },
+
 	dependencies = {
-		"kevinhwang91/nvim-hlslens", -- Hlsearch Lens for Neovim
+		{
+			"lewis6991/gitsigns.nvim",
+			opts = {},
+		},
 	},
-	config = function()
-		local group = vim.api.nvim_create_augroup("scrollbar_set_git_colors", {})
-		vim.api.nvim_create_autocmd("BufEnter", {
-			pattern = "*",
-			callback = function()
-				vim.cmd([[
-					hi! ScrollbarGitAdd guifg=#8CC85F
-					hi! ScrollbarGitAddHandle guifg=#A0CF5D
-					hi! ScrollbarGitChange guifg=#E6B450
-					hi! ScrollbarGitChangeHandle guifg=#F0C454
-					hi! ScrollbarGitDelete guifg=#F87070
-					hi! ScrollbarGitDeleteHandle guifg=#FF7B7B ]])
-			end,
-			group = group,
-		})
-		require("scrollbar.handlers.search").setup({})
-		require("scrollbar.handlers.gitsigns").setup()
-		require("scrollbar").setup({
-			show = true,
-			handle = {
-				text = " ",
-				color = "#7D7D7D",
-				hide_if_all_visible = true,
+
+	opts = {
+		providers = {
+			cursor = false,
+			diagnostic = true,
+			search = true,
+			gitsigns = true,
+		},
+
+		scrollbar = {
+			preset = "minimal",
+			autohide = true,
+		},
+
+		marks = {
+			Search = {
+				priority = 10,
+				highlight = "Search",
 			},
-			marks = {
-				Search = { color = "yellow" },
-				Misc = { color = "purple" },
+			Misc = {
+				priority = 5,
 			},
-			handlers = {
-				cursor = false,
-				diagnostic = true,
-				gitsigns = true,
-				handle = true,
-				search = true,
-			},
-		})
-	end,
+		},
+	},
 }
