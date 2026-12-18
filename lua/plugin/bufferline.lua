@@ -1,55 +1,44 @@
 -- https://github.com/akinsho/bufferline.nvim
 -- A snazzy bufferline for Neovim
 
-local bufferline_opts = {
-	options = {
-		mode = "tabs",
-		diagnostics = "nvim_lsp",
-
-		diagnostics_indicator = function(count, level, diagnostics_dict, context)
-			local s = " "
-			for e, n in pairs(diagnostics_dict) do
-				local sym = e == "error" and " " or (e == "warning" and " " or " ")
-				s = s .. n .. sym
-			end
-			return s
-		end,
-		indicator = {
-			icon = "▎", -- this should be omitted if indicator style is not 'icon'
-			-- style = 'icon' | 'underline' | 'none',
-			style = "icon",
-		},
-		show_buffer_close_icons = false,
-		show_close_icon = false,
-		enforce_regular_tabs = true,
-		show_duplicate_prefix = false,
-		tab_size = 16,
-		padding = 0,
-		separator_style = "thick",
-		hover = {
-			enabled = true,
-			delay = 200,
-			reveal = { "close" },
-		},
-	},
+-- Keep diagnostic counts in severity order as they change.
+local diagnostics = {
+	{ level = "error", icon = "" },
+	{ level = "warning", icon = "" },
+	{ level = "info", icon = "" },
+	{ level = "hint", icon = "" },
 }
 
-local function bufferline_cfg()
-	require("bufferline").setup({
-		highlights = {
-			fill = {
-				bg = vim.api.nvim_get_hl_by_name("Normal", true).background,
-			},
-			-- background = {
-			-- 	bg = vim.g.terminal_color_8,
-			-- },
-		},
-	})
+local function diagnostics_indicator(_, _, counts)
+	local items = {}
+	for _, diagnostic in ipairs(diagnostics) do
+		local count = counts[diagnostic.level] or 0
+		if count > 0 then
+			items[#items + 1] = count .. diagnostic.icon
+		end
+	end
+	return #items > 0 and (" " .. table.concat(items, " ") .. " ") or ""
 end
 
 return {
 	"akinsho/bufferline.nvim",
-	dependencies = "nvim-tree/nvim-web-devicons",
-	opts = bufferline_opts,
-	config = bufferline_cfg,
+	dependencies = { "nvim-tree/nvim-web-devicons" },
+	opts = {
+		options = {
+			mode = "tabs", -- Match the tab navigation mappings in config.keymaps.
+			diagnostics = "nvim_lsp",
+			diagnostics_indicator = diagnostics_indicator,
+
+			enforce_regular_tabs = true,
+			tab_size = 16,
+			separator_style = "thick",
+			show_duplicate_prefix = false,
+			show_buffer_close_icons = false,
+			show_close_icon = false,
+		},
+		highlights = {
+			-- Follow the active colorscheme when it changes.
+			fill = { bg = { highlight = "Normal", attribute = "bg" } },
+		},
+	},
 }
