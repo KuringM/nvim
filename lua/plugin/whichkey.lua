@@ -1,17 +1,23 @@
--- https://github.com//folke/which-key.nvim
--- 💥 Create key bindings that stick. WhichKey helps you remember your Neovim keymaps, by showing available keybindings in a popup as you type.
+-- https://github.com/folke/which-key.nvim
+-- 💥   Create key bindings that stick. WhichKey helps you remember your Neovim keymaps, by showing available keybindings in a popup as you type.
 
 return {
 	"folke/which-key.nvim",
 	event = "VeryLazy",
-	opts = {},
-	config = function()
-		require("which-key").setup({
-			preset = "helix", -- classic | modern | helix
-			keys = {
-				scroll_down = "<C-E>", -- binding to scroll down inside the popup
-				scroll_up = "<C-U>", -- binding to scroll up inside the popup
-			},
-		})
-	end,
+	opts = {
+		preset = "helix",
+		keys = {
+			scroll_down = "<C-E>",
+			scroll_up = "<C-U>",
+		},
+
+		-- Label existing prefixes only. Keep actions and descriptions with their mappings.
+		spec = {
+			{ "<leader>g", group = "Git" },
+			{ "<leader>s", group = "Editing and toggles" },
+			{ "<leader>t", group = "Telescope and tables" },
+			{ "sm", group = "Move window", mode = { "n", "v", "o" } },
+			{ "tm", group = "Manage tabs", mode = { "n", "v", "o" } },
+		},
+	},
 }
