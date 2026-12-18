@@ -3,37 +3,24 @@
 
 return {
 	"petertriho/nvim-scrollbar",
-
 	event = { "BufReadPost", "BufNewFile" },
-
-	dependencies = {
-		{
-			"lewis6991/gitsigns.nvim",
-			opts = {},
-		},
-	},
-
+	dependencies = { "lewis6991/gitsigns.nvim" }, -- Configured in plugin.git.
 	opts = {
+		-- Diagnostics and native search are enabled by default.
 		providers = {
 			cursor = false,
-			diagnostic = true,
-			search = true,
 			gitsigns = true,
 		},
-
 		scrollbar = {
 			preset = "minimal",
 			autohide = true,
+			-- Overlay marks on the thumb without adding a track or a second column.
+			layout = { columns = { { "thumb", "marks" } } },
 		},
-
+		-- Lower numbers win when multiple marks share a row.
 		marks = {
-			Search = {
-				priority = 10,
-				highlight = "Search",
-			},
-			Misc = {
-				priority = 5,
-			},
+			Search = { priority = 10 },
+			Misc = { priority = 5 },
 		},
 	},
 }
