@@ -1,74 +1,69 @@
 -- https://github.com/kevinhwang91/nvim-ufo
 -- Not UFO in the sky, but an ultra fold in Neovim.
 
-local function nvimUfo_cfg()
-	-- UFO folding
-	vim.o.foldcolumn = "1" -- '0' is not bad
-	vim.o.foldlevel = 99 -- Using ufo provider need a large value, feel free to decrease the value
-	vim.o.foldlevelstart = 99
-	vim.o.foldenable = true
-	vim.o.fillchars = [[eob: ,fold: ,foldopen:,foldsep: ,foldclose:]]
-	vim.api.nvim_set_hl(0, "Foldcolum", { link = "Normal", bold = false })
-	local handler = function(virtText, lnum, endLnum, width, truncate)
-		local newVirtText = {}
-		local suffix = (" 󰁂 %d "):format(endLnum - lnum)
-		local sufWidth = vim.fn.strdisplaywidth(suffix)
-		local targetWidth = width - sufWidth
-		local curWidth = 0
-		for _, chunk in ipairs(virtText) do
-			local chunkText = chunk[1]
-			local chunkWidth = vim.fn.strdisplaywidth(chunkText)
-			if targetWidth > curWidth + chunkWidth then
-				table.insert(newVirtText, chunk)
-			else
-				chunkText = truncate(chunkText, targetWidth - curWidth)
-				local hlGroup = chunk[2]
-				table.insert(newVirtText, { chunkText, hlGroup })
-				chunkWidth = vim.fn.strdisplaywidth(chunkText)
-				-- str width returned from truncate() may less than 2nd argument, need padding
-				if curWidth + chunkWidth < targetWidth then
-					suffix = suffix .. (" "):rep(targetWidth - curWidth - chunkWidth)
-				end
-				break
-			end
-			curWidth = curWidth + chunkWidth
-		end
-		table.insert(newVirtText, { suffix, "MoreMsg" })
-		return newVirtText
-	end
-	require("ufo").setup({
-		fold_virt_text_handler = handler,
-	})
+local function fold_text(chunks, first, last, width, truncate)
+	local suffix = (" 󰁂 %d "):format(last - first)
+	local remaining = width - vim.fn.strdisplaywidth(suffix)
 
-	vim.keymap.set("n", "zR", require("ufo").openAllFolds)
-	vim.keymap.set("n", "zM", require("ufo").closeAllFolds)
-	vim.keymap.set("n", "zr", require("ufo").openFoldsExceptKinds)
-	vim.keymap.set("n", "zk", function()
-		local winid = require("ufo").peekFoldedLinesUnderCursor()
-		if not winid then
-			-- choose one of coc.nvim and nvim lsp
-			vim.fn.CocActionAsync("definitionHover") -- coc.nvim
-			vim.lsp.buf.hover()
+	-- Prefer the hidden line count when the window is too narrow for the icon.
+	if remaining < 0 then
+		return { { truncate(tostring(last - first), math.max(width, 0)), "MoreMsg" } }
+	end
+
+	local result = {}
+	for _, chunk in ipairs(chunks) do
+		if remaining == 0 then
+			break
 		end
-	end, {
-		desc = "Preview folded maps",
-	})
-	vim.cmd([[
-			" hi default UfoFoldedFg guifg=Normal.foreground
-			" hi default UfoFoldedBg guibg=Folded.background
-			hi default link UfoPreviewSbar PmenuSbar
-			hi default link UfoPreviewThumb PmenuThumb
-			hi default link UfoPreviewWinBar UfoFoldedBg
-			hi default link UfoPreviewCursorLine Visual
-			hi default link UfoFoldedEllipsis Comment
-			hi default link UfoCursorFoldedLine CursorLine
-		]])
+
+		local size = vim.fn.strdisplaywidth(chunk[1])
+		if size > remaining then
+			-- A wide character may leave one unused display cell.
+			local text = truncate(chunk[1], remaining)
+			local padding = remaining - vim.fn.strdisplaywidth(text)
+			result[#result + 1] = { text .. string.rep(" ", padding), chunk[2] }
+			break
+		end
+
+		result[#result + 1] = chunk
+		remaining = remaining - size
+	end
+
+	result[#result + 1] = { suffix, "MoreMsg" }
+	return result
+end
+
+local function preview_or_hover()
+	if require("ufo").peekFoldedLinesUnderCursor() then
+		return
+	end
+
+	-- Request hover information from only one provider.
+	local clients = vim.lsp.get_clients({ bufnr = 0, method = "textDocument/hover" })
+	if #clients > 0 then
+		vim.lsp.buf.hover()
+	elseif vim.fn.exists("*CocActionAsync") == 1 and vim.fn["coc#rpc#ready"]() == 1 then
+		vim.fn.CocActionAsync("definitionHover")
+	end
 end
 
 return {
 	"kevinhwang91/nvim-ufo",
-	dependencies = { "kevinhwang91/promise-async" }, -- Promise & Async in Lua
+	dependencies = { "kevinhwang91/promise-async" },
+	config = function()
+		local ufo = require("ufo")
+		local map = vim.keymap.set
 
-	build = { "yarn install --frozen-lockfile" },
-	config = nvimUfo_cfg,
+		-- config.options sets the initial fold level for all windows.
+		vim.opt.foldcolumn = "1"
+		vim.opt.foldenable = true
+		vim.opt.fillchars:append({ eob = " ", fold = " ", foldopen = "", foldsep = " ", foldclose = "" })
+
+		ufo.setup({ fold_virt_text_handler = fold_text })
+
+		map("n", "zR", ufo.openAllFolds, { desc = "Open all folds" })
+		map("n", "zM", ufo.closeAllFolds, { desc = "Close all folds" })
+		map("n", "zr", ufo.openFoldsExceptKinds, { desc = "Open folds except excluded kinds" })
+		map("n", "zk", preview_or_hover, { desc = "Preview fold or show hover information" })
+	end,
 }
