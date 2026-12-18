@@ -83,9 +83,6 @@ vim.api.nvim_create_autocmd("TermOpen", {
 	command = "startinsert",
 })
 
-vim.keymap.set("t", "<C-N>", [[<C-\><C-N>]], { silent = true, desc = "Leave terminal input mode" })
-vim.keymap.set("t", "<C-O>", [[<C-\><C-N><C-O>]], { silent = true, desc = "Leave terminal input mode and jump back" })
-
 -- Create the machine-specific config from the template only if it is missing.
 local uv = vim.uv or vim.loop
 local lua_dir = vim.fs.joinpath(fn.stdpath("config"), "lua")
