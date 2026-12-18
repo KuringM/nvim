@@ -38,7 +38,11 @@ return {
 	-- Plugin for calling lazygit from within neovim.
 	{
 		"kdheepak/lazygit.nvim",
-		dependencies = { "nvim-lua/plenary.nvim" },
+		dependencies = {
+			-- https://github.com/nvim-lua/plenary.nvim
+			-- plenary: full; complete; entire; absolute; unqualified. All the lua functions I don't want to write twice.
+			"nvim-lua/plenary.nvim",
+		},
 		keys = {
 			{ "<C-g>", "<Cmd>LazyGit<CR>", desc = "Open LazyGit" },
 		},

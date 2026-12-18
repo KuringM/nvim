@@ -66,6 +66,10 @@ end
 
 return {
 	"kevinhwang91/nvim-ufo",
-	dependencies = { "kevinhwang91/promise-async" },
+	dependencies = {
+		-- https://github.com/kevinhwang91/promise-async
+		-- Promise & Async in Lua
+		"kevinhwang91/promise-async",
+	},
 	config = setup_fold,
 }

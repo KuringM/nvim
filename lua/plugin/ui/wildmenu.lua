@@ -53,7 +53,12 @@ end
 return {
 	"gelguy/wilder.nvim",
 	dependencies = {
+		-- https://github.com/nvim-tree/nvim-web-devicons
+		-- Provides Nerd Font icons (glyphs) for use by neovim plugins
 		"nvim-tree/nvim-web-devicons",
+
+		-- https://github.com/romgrk/fzy-lua-native
+		-- Luajit FFI bindings to FZY
 		"romgrk/fzy-lua-native",
 	},
 	build = ":UpdateRemotePlugins",

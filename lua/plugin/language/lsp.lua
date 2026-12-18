@@ -72,7 +72,12 @@ end
 return {
 	"mason-org/mason-lspconfig.nvim",
 	dependencies = {
+		-- https://github.com/mason-org/mason.nvim
+		-- Portable package manager for Neovim that runs everywhere Neovim runs. Easily install and manage LSP servers, DAP servers, linters, and formatters.
 		{ "mason-org/mason.nvim", opts = {} },
+
+		-- https://github.com/neovim/nvim-lspconfig
+		-- Quickstart configs for Nvim LSP
 		"neovim/nvim-lspconfig",
 	},
 	opts = {

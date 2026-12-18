@@ -12,7 +12,11 @@ end
 
 return {
 	"ibhagwan/fzf-lua",
-	dependencies = { "nvim-tree/nvim-web-devicons" },
+	dependencies = {
+		-- https://github.com/nvim-tree/nvim-web-devicons
+		-- Provides Nerd Font icons (glyphs) for use by neovim plugins
+		"nvim-tree/nvim-web-devicons",
+	},
 	keys = {
 		{ "<C-f>", search_project, mode = "n", desc = "Search project contents" },
 		{ "<C-f>", search_selection, mode = "x", desc = "Search project for selected text" },

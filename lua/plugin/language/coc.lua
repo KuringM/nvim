@@ -3,6 +3,14 @@
 
 local map = vim.keymap.set
 
+local function has_coc_hover()
+	if vim.fn["coc#rpc#ready"]() ~= 1 then
+		return false
+	end
+	local hover = vim.fn.CocAction("hasProvider", "hover")
+	return hover == true or hover == 1
+end
+
 local function show_docs()
 	local ft = vim.bo.filetype
 	local config = vim.fn.stdpath("config") .. "/"
@@ -10,7 +18,7 @@ local function show_docs()
 		vim.cmd.help({ args = { vim.fn.expand("<cword>") } })
 	elseif #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/hover" }) > 0 then
 		vim.lsp.buf.hover()
-	elseif vim.fn["coc#rpc#ready"]() == 1 and vim.fn.CocAction("hasProvider", "hover") then
+	elseif has_coc_hover() then
 		vim.fn.CocActionAsync("doHover")
 	else
 		vim.cmd("normal! K")

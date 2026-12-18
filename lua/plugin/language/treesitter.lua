@@ -25,6 +25,9 @@ local function setup_treesitter()
 	local pending = {}
 	local available = require("nvim-treesitter.parsers")
 	local can_install = vim.fn.executable("tree-sitter") == 1
+	if not can_install then
+		vim.notify("Install tree-sitter-cli to enable parser downloads", vim.log.levels.WARN)
+	end
 
 	local function install(languages)
 		local batch = {}
