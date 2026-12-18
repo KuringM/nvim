@@ -1,50 +1,57 @@
 local opt = vim.opt
 local fn = vim.fn
 
--- 文件与目录
+-- General
 opt.clipboard:append("unnamedplus")
 opt.fileencodings = { "utf-8", "ucs-bom", "gb18030" }
-opt.autochdir = true
+opt.autochdir = true -- Follow the current file's directory
 opt.secure = true
 
--- 窗口与显示
+-- Windows and display
 opt.number = true
 opt.relativenumber = true
 opt.cursorline = true
-opt.scrolloff = 4
+opt.scrolloff = 4 -- Aim for four lines of context above and below the cursor
 opt.splitright = true
 opt.splitbelow = true
 opt.list = true
 opt.listchars = { tab = "| ", trail = "▫" }
 opt.visualbell = true
-opt.virtualedit = "block"
+opt.virtualedit = "block" -- Allow block selections past the end of a line
 
--- 使用实际的 Tab 字符，显示宽度和缩进步长均为两列。
-opt.expandtab = false
+-- Indentation
+opt.expandtab = false -- Use literal tabs for indentation
 opt.tabstop = 2
 opt.shiftwidth = 2
 opt.softtabstop = 2
-opt.formatoptions:remove({ "t", "c" }) -- 禁止正文和注释按 textwidth 自动折行
+opt.formatoptions:remove({ "t", "c" }) -- Keep text and comments from wrapping automatically at textwidth
 
--- 折叠与视图
+-- Folds and views
 opt.foldmethod = "indent"
 opt.foldlevel = 99
-opt.foldlevelstart = 99
+opt.foldlevelstart = 99 -- Open files with folds expanded
 opt.viewoptions = { "cursor", "folds", "slash", "unix" }
 
--- 搜索、替换与补全
+-- Search and substitution
 opt.ignorecase = true
-opt.smartcase = true
-opt.inccommand = "split"
-opt.completeopt = { "menuone", "noinsert", "noselect", "preview" }
-opt.shortmess:append("c") -- 隐藏插入模式的补全消息
+opt.smartcase = true -- Match case when the search pattern contains uppercase letters
+opt.inccommand = "split" -- Preview off-screen substitutions in a split
 
--- 时间单位为毫秒
-opt.timeoutlen = 500 -- 等待组合键的后续按键
-opt.ttimeoutlen = 0 -- 不额外等待终端按键序列
-opt.updatetime = 100 -- 影响 CursorHold 和交换文件写入
+-- Completion
+opt.completeopt = {
+	"menuone", -- Show the menu even for a single match
+	"noinsert", -- Wait for a selection before inserting a match
+	"noselect", -- Start with no match selected
+	"preview", -- Show extra information in the preview window when available
+}
+opt.shortmess:append("c") -- Suppress completion messages in Insert mode
 
--- 保留原有缓存路径，确保已有的撤销历史仍可读取。
+-- Timing (milliseconds)
+opt.timeoutlen = 500 -- Wait for the next key in a mapping
+opt.ttimeoutlen = 0 -- Process terminal key codes without an extra delay
+opt.updatetime = 100 -- Idle time before CursorHold and swap file updates
+
+-- Keep the existing cache paths so previous undo history remains available.
 local cache = vim.fs.joinpath(fn.stdpath("cache"), "tmp")
 local backup = vim.fs.joinpath(cache, "backup")
 local undo = vim.fs.joinpath(cache, "undo")
@@ -56,11 +63,11 @@ opt.directory = { backup, "." }
 opt.undodir = { undo, "." }
 opt.undofile = true
 
--- 恢复上次编辑的行
+-- Cursor position
 local group = vim.api.nvim_create_augroup("ConfigOptions", { clear = true })
 vim.api.nvim_create_autocmd("BufReadPost", {
 	group = group,
-	desc = "恢复上次编辑的行",
+	desc = "Restore the last edited line",
 	callback = function()
 		local row = fn.line([['"]])
 		if row > 1 and row <= fn.line("$") then
@@ -69,17 +76,17 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 	end,
 })
 
--- 内置终端
+-- Built-in terminal
 vim.api.nvim_create_autocmd("TermOpen", {
 	group = group,
 	pattern = "term://*",
 	command = "startinsert",
 })
 
-vim.keymap.set("t", "<C-N>", [[<C-\><C-N>]], { silent = true, desc = "退出终端输入模式" })
-vim.keymap.set("t", "<C-O>", [[<C-\><C-N><C-O>]], { silent = true, desc = "跳回上一位置" })
+vim.keymap.set("t", "<C-N>", [[<C-\><C-N>]], { silent = true, desc = "Leave terminal input mode" })
+vim.keymap.set("t", "<C-O>", [[<C-\><C-N><C-O>]], { silent = true, desc = "Leave terminal input mode and jump back" })
 
--- 首次启动时从模板创建本机配置，后续启动保留本地修改。
+-- Create the machine-specific config from the template only if it is missing.
 local uv = vim.uv or vim.loop
 local lua_dir = vim.fs.joinpath(fn.stdpath("config"), "lua")
 local machine_config = vim.fs.joinpath(lua_dir, "machine_specific.lua")
