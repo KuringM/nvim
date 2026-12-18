@@ -14,3 +14,4 @@
 /lua/machine_specific.lua
 !/coc-settings.json
 !/init.lua
+!/tests/
