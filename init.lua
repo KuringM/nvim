@@ -1,4 +1,4 @@
--- 单个模块加载失败时报告错误，继续加载其余配置。
+-- Report failures without interrupting the rest of startup.
 local function load_module(name)
 	local ok, err = pcall(require, name)
 	if not ok then
@@ -6,14 +6,14 @@ local function load_module(name)
 	end
 end
 
--- 基础配置。keymaps 中的 Leader 键需要在插件注册快捷键前设置。
+-- Set the leader keys in config.keymaps before plugins register mappings.
 load_module("config.options")
 load_module("config.keymaps")
 load_module("config.autocmd")
 
 load_module("lazynvim")
 
--- 自定义脚本
+-- Custom scripts
 load_module("script.compile_run")
 load_module("script.sortABC")
 load_module("script.TurnCP2EP")
