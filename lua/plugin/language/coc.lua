@@ -80,7 +80,6 @@ local function setup_coc()
 		map({ "x", "o" }, key, "<Plug>(coc-" .. command .. ")", { silent = true, nowait = true, desc = desc })
 	end
 
-	-- Highlight the symbol and its references on a CursorHold event(cursor is idle)
 	vim.api.nvim_create_augroup("ConfigCoc", { clear = true })
 	vim.api.nvim_create_autocmd("CursorHold", {
 		group = "ConfigCoc",
@@ -92,15 +91,13 @@ local function setup_coc()
 		desc = "Highlight symbol under cursor on CursorHold",
 	})
 
-	-- Setup formatexpr specified filetype(s)
 	vim.api.nvim_create_autocmd("FileType", {
 		group = "ConfigCoc",
-		pattern = "typescript,json",
+		pattern = { "typescript", "json", "jsonc" },
 		command = "setl formatexpr=CocAction('formatSelected')",
-		desc = "Setup formatexpr specified filetype(s).",
+		desc = "Format selected text with CoC for gq",
 	})
 
-	-- Update signature help on jump placeholder
 	vim.api.nvim_create_autocmd("User", {
 		group = "ConfigCoc",
 		pattern = "CocJumpPlaceholder",

@@ -18,6 +18,14 @@ local function show_history()
 	})
 end
 
+local function setup_notify(_, opts)
+	local notify = require("notify")
+	notify.setup(opts)
+	vim.notify = notify
+
+	vim.keymap.set("n", "<leader>;", show_history, { silent = true, desc = "Show notification history" })
+end
+
 return {
 	"rcarriga/nvim-notify",
 	opts = {
@@ -30,11 +38,5 @@ return {
 			vim.api.nvim_win_set_config(win, { border = "none" })
 		end,
 	},
-	config = function(_, opts)
-		local notify = require("notify")
-		notify.setup(opts)
-		vim.notify = notify
-
-		vim.keymap.set("n", "<leader>;", show_history, { silent = true, desc = "Show notification history" })
-	end,
+	config = setup_notify,
 }

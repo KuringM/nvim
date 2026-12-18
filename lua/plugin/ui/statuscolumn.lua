@@ -38,25 +38,27 @@ local function update_fold_colors()
 	end
 end
 
+local function setup_statuscolumn()
+	local builtin = require("statuscol.builtin")
+
+	update_fold_colors()
+	vim.api.nvim_create_autocmd("ColorScheme", {
+		group = vim.api.nvim_create_augroup("StatusColHighlights", { clear = true }),
+		desc = "Rebuild the fold depth gradient for the active theme",
+		callback = update_fold_colors,
+	})
+
+	require("statuscol").setup({
+		relculright = true, -- Right-align the current line number in relative mode.
+		segments = {
+			{ text = { "%s" }, click = "v:lua.ScSa" },
+			{ text = { builtin.lnumfunc, " " }, click = "v:lua.ScLa" },
+			{ text = { fold_marker }, click = "v:lua.ScFa" },
+		},
+	})
+end
+
 return {
 	"luukvbaal/statuscol.nvim",
-	config = function()
-		local builtin = require("statuscol.builtin")
-
-		update_fold_colors()
-		vim.api.nvim_create_autocmd("ColorScheme", {
-			group = vim.api.nvim_create_augroup("StatusColHighlights", { clear = true }),
-			desc = "Rebuild the fold depth gradient for the active theme",
-			callback = update_fold_colors,
-		})
-
-		require("statuscol").setup({
-			relculright = true, -- Right-align the current line number in relative mode.
-			segments = {
-				{ text = { "%s" }, click = "v:lua.ScSa" },
-				{ text = { builtin.lnumfunc, " " }, click = "v:lua.ScLa" },
-				{ text = { fold_marker }, click = "v:lua.ScFa" },
-			},
-		})
-	end,
+	config = setup_statuscolumn,
 }

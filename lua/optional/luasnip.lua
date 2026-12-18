@@ -9,7 +9,7 @@ return {
 			"rafamadriz/friendly-snippets",
 			config = function()
 				require("luasnip.loaders.from_vscode").lazy_load()
-				-- require("luasnip.loaders.from_snipmate").lazy_load({ paths = "./UltiSnips" })
+
 			end,
 		},
 	},
@@ -29,12 +29,12 @@ return {
 		end, { silent = true })
 
 		ls.config.set_config({
-			updateevents = "TextChanged,TextChangedI",
+			update_events = "TextChanged,TextChangedI",
 			enable_autosnippets = true, -- Enable autotriggered snippets
 			store_selection_keys = "<Tab>", -- Use Tab (or some other key if you prefer) to trigger visual selection
 		})
 
-		require("luasnip.loaders.from_lua").lazy_load({ paths = "~/.config/nvim/LuaSnips/" })
+		require("luasnip.loaders.from_lua").lazy_load({ paths = vim.fs.joinpath(vim.fn.stdpath("config"), "LuaSnips") })
 		require("luasnip").filetype_extend("markdown", { "tex" })
 	end,
 }

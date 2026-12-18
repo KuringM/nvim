@@ -20,6 +20,20 @@ local function map_pickers()
 	end
 end
 
+local function setup_telescope(_, opts)
+	local telescope = require("telescope")
+	telescope.setup(opts)
+	map_pickers()
+
+	-- Keep built-in pickers available if an optional extension fails to load.
+	for _, name in ipairs({ "fzf", "simulators" }) do
+		local ok, err = pcall(telescope.load_extension, name)
+		if not ok then
+			vim.notify(("Telescope [%s]: %s"):format(name, err), vim.log.levels.WARN)
+		end
+	end
+end
+
 return {
 	"nvim-telescope/telescope.nvim",
 	dependencies = {
@@ -99,17 +113,5 @@ return {
 			simulators = { android_emulator = false, apple_simulator = true },
 		},
 	},
-	config = function(_, opts)
-		local telescope = require("telescope")
-		telescope.setup(opts)
-		map_pickers()
-
-		-- Keep built-in pickers available if an optional extension fails to load.
-		for _, name in ipairs({ "fzf", "simulators" }) do
-			local ok, err = pcall(telescope.load_extension, name)
-			if not ok then
-				vim.notify(("Telescope [%s]: %s"):format(name, err), vim.log.levels.WARN)
-			end
-		end
-	end,
+	config = setup_telescope,
 }

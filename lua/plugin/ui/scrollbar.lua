@@ -4,7 +4,7 @@
 return {
 	"petertriho/nvim-scrollbar",
 	event = { "BufReadPost", "BufNewFile" },
-	dependencies = { "lewis6991/gitsigns.nvim" }, -- Configured in plugin.git.
+	dependencies = { "lewis6991/gitsigns.nvim" }, -- Configured in plugin.navigation.git.
 	opts = {
 		-- Diagnostics and native search are enabled by default.
 		providers = {

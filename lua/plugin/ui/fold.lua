@@ -47,23 +47,25 @@ local function preview_or_hover()
 	end
 end
 
+local function setup_fold()
+	local ufo = require("ufo")
+	local map = vim.keymap.set
+
+	-- config.options sets the initial fold level for all windows.
+	vim.opt.foldcolumn = "1"
+	vim.opt.foldenable = true
+	vim.opt.fillchars:append({ eob = " ", fold = " ", foldopen = "", foldsep = " ", foldclose = "" })
+
+	ufo.setup({ fold_virt_text_handler = fold_text })
+
+	map("n", "zR", ufo.openAllFolds, { desc = "Open all folds" })
+	map("n", "zM", ufo.closeAllFolds, { desc = "Close all folds" })
+	map("n", "zr", ufo.openFoldsExceptKinds, { desc = "Open folds except excluded kinds" })
+	map("n", "zk", preview_or_hover, { desc = "Preview fold or show hover information" })
+end
+
 return {
 	"kevinhwang91/nvim-ufo",
 	dependencies = { "kevinhwang91/promise-async" },
-	config = function()
-		local ufo = require("ufo")
-		local map = vim.keymap.set
-
-		-- config.options sets the initial fold level for all windows.
-		vim.opt.foldcolumn = "1"
-		vim.opt.foldenable = true
-		vim.opt.fillchars:append({ eob = " ", fold = " ", foldopen = "", foldsep = " ", foldclose = "" })
-
-		ufo.setup({ fold_virt_text_handler = fold_text })
-
-		map("n", "zR", ufo.openAllFolds, { desc = "Open all folds" })
-		map("n", "zM", ufo.closeAllFolds, { desc = "Close all folds" })
-		map("n", "zr", ufo.openFoldsExceptKinds, { desc = "Open folds except excluded kinds" })
-		map("n", "zk", preview_or_hover, { desc = "Preview fold or show hover information" })
-	end,
+	config = setup_fold,
 }

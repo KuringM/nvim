@@ -29,7 +29,7 @@ function M.rime_item_acceptable(item)
 	return
 			not contains_unacceptable_character(item.label)
 			or
-			item.label:match("%d%d%d%d%-%d%d%-%d%d %d%d:%d%d:%d%d%")
+			item.label:match("%d%d%d%d%-%d%d%-%d%d %d%d:%d%d:%d%d$")
 end
 
 function M.rime_status_icon()
@@ -48,33 +48,26 @@ function M.get_n_rime_item_index(n, items)
 		if M.is_rime_item(item) and M.rime_item_acceptable(item) then
 			result[#result + 1] = i
 			if #result == n then
-				break;
+				break
 			end
 		end
 	end
 	return result
 end
 
---- @class RimeSetupOpts
---- @field filetype string|string[]
-
---- @param opts RimeSetupOpts
+-- Opt in from machine_specific.lua when the server is installed.
 function M.setup(opts)
-	opts.filetypes = opts and opts.filetypes or { '*' }
-	if type(opts.filetypes) == 'string' then
-		opts.filetypes = { opts.filetypes }
+	opts = opts or {}
+	local filetypes = opts.filetypes or opts.filetype
+	if type(filetypes) == "string" then
+		filetypes = { filetypes }
 	end
-	local configs = require('lspconfig.configs')
 	vim.g.rime_enabled = false
-	configs.rime_ls = {
-		default_config = {
-			name = "rime_ls",
-			cmd = { vim.fn.expand '~/rime-ls/target/release/rime_ls' },
-			filetypes = opts.filetype,
-			single_file_support = true,
-		},
-		settings = {},
-	} 
+	vim.lsp.config("rime_ls", {
+		cmd = opts.cmd or { vim.fn.expand("~/rime-ls/target/release/rime_ls") },
+		filetypes = filetypes,
+	})
+	vim.lsp.enable("rime_ls")
 end
 
 return M

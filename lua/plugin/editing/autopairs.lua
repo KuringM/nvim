@@ -48,20 +48,22 @@ local function confirm_or_newline()
 	return require("nvim-autopairs").autopairs_cr()
 end
 
+local function setup_autopairs(_, opts)
+	local autopairs = require("nvim-autopairs")
+	autopairs.setup(opts)
+	autopairs.add_rules(space_rules())
+
+	-- Both providers return encoded key sequences.
+	vim.keymap.set("i", "<CR>", confirm_or_newline, {
+		expr = true,
+		replace_keycodes = false,
+		desc = "Confirm CoC completion or insert a newline",
+	})
+end
+
 return {
 	"windwp/nvim-autopairs",
 	event = "InsertEnter",
 	opts = { map_cr = false },
-	config = function(_, opts)
-		local autopairs = require("nvim-autopairs")
-		autopairs.setup(opts)
-		autopairs.add_rules(space_rules())
-
-		-- Both providers return encoded key sequences.
-		vim.keymap.set("i", "<CR>", confirm_or_newline, {
-			expr = true,
-			replace_keycodes = false,
-			desc = "Confirm CoC completion or insert a newline",
-		})
-	end,
+	config = setup_autopairs,
 }

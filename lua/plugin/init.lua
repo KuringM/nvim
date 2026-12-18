@@ -1,49 +1,47 @@
 -- Keep the load order explicit. Files outside this list stay inactive.
 local plugin_modules = {
 	-- Editing
-	"autopairs",
-	"comment",
-	"flash",
-	"multicursors",
-	"surround",
+	"editing.autopairs",
+	"editing.comment",
+	"editing.flash",
+	"editing.multicursors",
+	"editing.surround",
 
 	-- Language
-	"coc",
-	"lsp",
-	"ultisnips",
-	"markdown",
-	"tex",
-	"treesitter",
-	"conform",
+	"language.coc",
+	"language.lsp",
+	"language.ultisnips",
+	"language.markdown",
+	"language.tex",
+	"language.treesitter",
+	"language.conform",
 
 	-- Navigation
-	"anyjump",
-	"fzf",
-	"telescope",
-
-	-- Git
-	"git",
+	"navigation.anyjump",
+	"navigation.fzf",
+	"navigation.telescope",
+	"navigation.git",
 
 	-- UI
-	"bufferline",
-	"colorscheme",
-	"colorizer",
-	"dashboard",
-	"fold",
-	"hlchunk",
-	"hlslens",
-	"notify",
-	"scrollbar",
-	"statuscolumn",
-	"statusline",
-	"undotree",
-	"whichkey",
-	"wildmenu",
+	"ui.bufferline",
+	"ui.colorscheme",
+	"ui.colorizer",
+	"ui.dashboard",
+	"ui.fold",
+	"ui.hlchunk",
+	"ui.hlslens",
+	"ui.notify",
+	"ui.scrollbar",
+	"ui.statuscolumn",
+	"ui.statusline",
+	"ui.undotree",
+	"ui.whichkey",
+	"ui.wildmenu",
 
 	-- Utilities
-	"neoclip",
-	"tabular",
-	"utilities",
+	"utilities.neoclip",
+	"utilities.tabular",
+	"utilities.misc",
 }
 
 local specs = {}

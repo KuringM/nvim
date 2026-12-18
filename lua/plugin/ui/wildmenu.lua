@@ -5,7 +5,6 @@ local function setup_wilder()
 	local wilder = require("wilder")
 	wilder.setup({
 		modes = { ":", "/", "?" },
-
 		next_key = "<C-I>",
 		previous_key = "<C-N>",
 	})
@@ -21,7 +20,6 @@ local function setup_wilder()
 				language = "vim",
 				fuzzy = 1,
 			}),
-
 			wilder.python_search_pipeline({
 				pattern = wilder.python_fuzzy_pattern(),
 				sorter = wilder.python_difflib_sorter(),
