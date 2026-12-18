@@ -11,6 +11,7 @@ opt.secure = true
 opt.number = true
 opt.relativenumber = true
 opt.cursorline = true
+opt.signcolumn = "yes"
 opt.scrolloff = 4 -- Aim for four lines of context above and below the cursor
 opt.splitright = true
 opt.splitbelow = true
@@ -49,7 +50,7 @@ opt.shortmess:append("c") -- Suppress completion messages in Insert mode
 -- Timing (milliseconds)
 opt.timeoutlen = 500 -- Wait for the next key in a mapping
 opt.ttimeoutlen = 0 -- Process terminal key codes without an extra delay
-opt.updatetime = 100 -- Idle time before CursorHold and swap file updates
+opt.updatetime = 300 -- Idle time before CursorHold and swap file updates
 
 -- Keep the existing cache paths so previous undo history remains available.
 local cache = vim.fs.joinpath(fn.stdpath("cache"), "tmp")
@@ -58,6 +59,7 @@ local undo = vim.fs.joinpath(cache, "undo")
 
 fn.mkdir(backup, "p")
 fn.mkdir(undo, "p")
+opt.writebackup = false
 opt.backupdir = { backup, "." }
 opt.directory = { backup, "." }
 opt.undodir = { undo, "." }

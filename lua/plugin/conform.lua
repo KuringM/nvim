@@ -1,11 +1,38 @@
 -- https://github.com/stevearc/conform.nvim
 -- Lightweight yet powerful formatter plugin for Neovim
 
-local function conform_cfg()
-	require("conform").setup({
-		format_on_save = function(bufnr)
-			local focus_filetypes = { "markdown" }
-			if vim.tbl_contains(focus_filetypes, vim.bo[bufnr].filetype) then
+local function format()
+	require("conform").format({ lsp_format = "fallback" })
+end
+
+local function setup_conform(_, opts)
+	local conform = require("conform")
+	conform.setup(opts)
+
+	vim.api.nvim_create_autocmd({ "FocusLost", "BufLeave" }, {
+		group = vim.api.nvim_create_augroup("ConfigConform", { clear = true }),
+		pattern = "*.md",
+		desc = "Format unsaved Markdown edits before switching buffers",
+		callback = function(event)
+			local buf = vim.bo[event.buf]
+			if buf.modified and buf.modifiable and vim.fn.mode() == "n" then
+				conform.format({ bufnr = event.buf, timeout_ms = 500 })
+			end
+		end,
+	})
+end
+
+return {
+	"stevearc/conform.nvim",
+	event = { "BufReadPre", "BufNewFile" },
+	cmd = "ConformInfo",
+	keys = {
+		{ [[\f]], format, desc = "Format buffer" },
+		{ "<leader>f", format, mode = { "n", "x" }, desc = "Format buffer or selection" },
+	},
+	opts = {
+		format_on_save = function(buf)
+			if vim.bo[buf].filetype == "markdown" then
 				return { timeout_ms = 500, lsp_format = "fallback" }
 			end
 		end,
@@ -13,13 +40,13 @@ local function conform_cfg()
 			sh = { "beautysh" },
 			bash = { "beautysh" },
 			zsh = { "beautysh" },
+			c = { "clang-format" },
 			cpp = { "clang-format" },
 			css = { "prettierd" },
-			html = { "texfmt", "injected", "prettierd" },
+			html = { "injected", "prettierd" },
 			json = { "prettierd" },
 			jsonc = { "prettierd" },
 			lua = { "stylua" },
-			-- lua = { "lua-format" },
 			rust = { "rustfmt" },
 			javascript = { "prettierd" },
 			typescript = { "prettierd" },
@@ -28,92 +55,22 @@ local function conform_cfg()
 			yaml = { "prettierd" },
 			go = { "gofumpt", "goimports" },
 			python = { "black" },
-			markdown = {
-				-- "texfmt",
-				"injected",
-				"prettierd",
-			},
-			tex = { "texfmt", stop_after_first = true },
+			markdown = { "injected", "prettierd" },
+			tex = { "texfmt" },
 		},
 		formatters = {
 			texfmt = {
-				command = "/opt/homebrew/bin/tex-fmt",
+				command = "tex-fmt",
 				args = { "-s", "-n", "--usetabs", "--tabsize", "1" },
 			},
-		},
-	})
-
-	-- Customize the "injected" formatter
-	require("conform").formatters.injected = {
-		options = {
-			ignore_errors = false,
-			lang_to_ft = {
-				bash = "sh",
-				javascript = "javascript",
-				typescript = "typescript",
-				lua = "lua",
-				c = "c",
-				cpp = "clang-format",
-				python = "python",
-				latex = "tex",
-				markdown = "md",
-			},
-			lang_to_ext = {
-				latex = "tex",
-				markdown = "md",
-			},
-			lang_to_formatters = {
-				c = { "clang-format" },
-				latex = { "texfmt" },
+			injected = {
+				options = {
+					ignore_errors = false,
+					lang_to_ft = { bash = "sh", latex = "tex" },
+					lang_to_ext = { latex = "tex", markdown = "md" },
+				},
 			},
 		},
-	}
-
-	require("conform").formatters.texfmt = {
-		command = "tex-fmt",
-		args = { "-s", "-n", "--usetabs", "--tabsize", "1" },
-	}
-
-	vim.api.nvim_set_keymap("n", [[\f]], "", {
-		noremap = true,
-		silent = true,
-		desc = "conform formatter",
-		callback = function()
-			local conform = require("conform")
-			conform.format({
-				async = false,
-				lsp_format = "never",
-			})
-		end,
-	})
-
-	-- Auto-format when focus is lost or I leave the buffer
-	vim.api.nvim_create_autocmd({ "FocusLost", "BufLeave" }, {
-		pattern = { "*.md" },
-		callback = function(args)
-			local buf = args.buf or vim.api.nvim_get_current_buf()
-			if vim.fn.mode():match("^n") then
-				vim.defer_fn(function()
-					if vim.api.nvim_buf_is_valid(buf) then
-						require("conform").format({ bufnr = buf })
-					end
-				end, 100)
-			end
-		end,
-	})
-end
-
-return {
-	"stevearc/conform.nvim",
-	event = "VeryLazy",
-	build = {
-		"brew install fsouza/prettierd/prettierd",
-		"brew install stylua",
-		"brew install deno",
-		"brew install clang-format",
-		"brew install tex-fmt",
-		"pip install beautysh",
-		"brew install gofumpt"
 	},
-	config = conform_cfg,
+	config = setup_conform,
 }

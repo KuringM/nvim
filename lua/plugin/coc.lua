@@ -3,68 +3,50 @@
 
 local map = vim.keymap.set
 
--- Show documentation in a preview window.
-local function setup_docs()
-	local function is_nvim_config_lua()
-		return vim.bo.filetype == "lua" and vim.api.nvim_buf_get_name(0):find(vim.fn.stdpath("config"), 1, true)
+local function show_docs()
+	local ft = vim.bo.filetype
+	local config = vim.fn.stdpath("config") .. "/"
+	if ft == "help" or ft == "vim" or (ft == "lua" and vim.startswith(vim.api.nvim_buf_get_name(0), config)) then
+		vim.cmd.help({ args = { vim.fn.expand("<cword>") } })
+	elseif #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/hover" }) > 0 then
+		vim.lsp.buf.hover()
+	elseif vim.fn["coc#rpc#ready"]() == 1 and vim.fn.CocAction("hasProvider", "hover") then
+		vim.fn.CocActionAsync("doHover")
+	else
+		vim.cmd("normal! K")
 	end
-	function _G.show_docs()
-		local cw = vim.fn.expand("<cword>")
-		if
-			vim.bo.filetype == "help"
-			or vim.bo.filetype == "vim"
-			or (vim.bo.filetype == "lua" and is_nvim_config_lua())
-		then
-			vim.api.nvim_command("h " .. cw)
-		elseif vim.fn.exists(":CocActionAsync") == 2 and vim.api.nvim_eval("coc#rpc#ready()") then
-			vim.fn.CocActionAsync("doHover")
-		else
-			vim.api.nvim_command("!" .. vim.o.keywordprg .. " " .. cw)
-		end
-	end
-	map("n", "<leader>h", "<CMD>lua _G.show_docs()<CR>", { silent = true, desc = "Show documentation" })
 end
 
-local function coc_cfgs()
-	vim.g.coc_global_extensions = {
-		"coc-explorer",
-		"coc-clangd",
-		"coc-css",
-		"coc-html",
-		"coc-json",
-		"coc-lua",
-		"coc-snippets",
-		"coc-translator",
-		"coc-vimlsp",
-		"coc-vimtex",
-		"coc-yaml",
-		-- "coc-ds-pinyin-lsp",
-	}
-
-	vim.opt.backup = false
-	vim.opt.writebackup = false
-	vim.opt.updatetime = 300
-	vim.opt.signcolumn = "yes"
-
-	function _G.check_back_space() -- Autocomplete
-		local col = vim.fn.col(".") - 1
-		return col == 0 or vim.fn.getline("."):sub(col, col):match("%s") ~= nil
+local function next_item()
+	if vim.fn["coc#pum#visible"]() == 1 then
+		return vim.fn["coc#pum#next"](1)
 	end
+	local col = vim.fn.col(".") - 1
+	if col == 0 or vim.fn.getline("."):sub(col, col):match("%s") then
+		return vim.keycode("<Tab>")
+	end
+	return vim.fn["coc#refresh"]()
+end
 
-	-- Preserve the key codes returned by CoC's Vimscript expressions.
-	local next_item = [[coc#pum#visible() ? coc#pum#next(1) : v:lua.check_back_space() ? "<TAB>" : coc#refresh()]]
-	local prev_item = [[coc#pum#visible() ? coc#pum#prev(1) : "\<C-h>"]]
-	local confirm = [[coc#pum#visible() ? coc#pum#confirm() : "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"]]
+local function previous_item()
+	if vim.fn["coc#pum#visible"]() == 1 then
+		return vim.fn["coc#pum#prev"](1)
+	end
+	return vim.keycode("<BS>")
+end
 
+local function setup_coc()
+	map("n", "<leader>h", show_docs, { desc = "Show documentation" })
+
+	-- Autopairs owns Enter, including confirmation of the CoC popup.
 	local function completion(key, expr, desc)
 		map("i", key, expr, { silent = true, expr = true, replace_keycodes = false, desc = desc })
 	end
 
 	completion("<TAB>", next_item, "Next completion or refresh")
 	completion("<c-i>", next_item, "Next completion or refresh")
-	completion("<S-TAB>", prev_item, "Previous completion or backspace")
-	completion("<c-n>", prev_item, "Previous completion or backspace")
-	completion("<cr>", confirm, "Confirm completion or insert newline")
+	completion("<S-TAB>", previous_item, "Previous completion or backspace")
+	completion("<c-n>", previous_item, "Previous completion or backspace")
 	map("i", "<c-o>", "<Del>", { silent = true, desc = "Delete next character" })
 
 	map("n", "tt", "<CMD>CocCommand explorer<CR>", { desc = "Open CoC explorer" })
@@ -85,8 +67,6 @@ local function coc_cfgs()
 		map("n", key, "<Plug>(coc-" .. command .. ")", { silent = true, desc = desc })
 	end
 
-	map({ "n", "x" }, "<leader>f", "<Plug>(coc-format-selected)", { silent = true, desc = "Format selection" })
-
 	-- Share text objects between Visual and Operator-pending modes.
 	local objects = {
 		{ "kf", "funcobj-i", "Inner function" },
@@ -101,16 +81,20 @@ local function coc_cfgs()
 	end
 
 	-- Highlight the symbol and its references on a CursorHold event(cursor is idle)
-	vim.api.nvim_create_augroup("CocGroup", {})
+	vim.api.nvim_create_augroup("ConfigCoc", { clear = true })
 	vim.api.nvim_create_autocmd("CursorHold", {
-		group = "CocGroup",
-		command = "silent call CocActionAsync('highlight')",
+		group = "ConfigCoc",
+		callback = function()
+			if vim.fn["coc#rpc#ready"]() == 1 then
+				vim.fn.CocActionAsync("highlight")
+			end
+		end,
 		desc = "Highlight symbol under cursor on CursorHold",
 	})
 
 	-- Setup formatexpr specified filetype(s)
 	vim.api.nvim_create_autocmd("FileType", {
-		group = "CocGroup",
+		group = "ConfigCoc",
 		pattern = "typescript,json",
 		command = "setl formatexpr=CocAction('formatSelected')",
 		desc = "Setup formatexpr specified filetype(s).",
@@ -118,28 +102,23 @@ local function coc_cfgs()
 
 	-- Update signature help on jump placeholder
 	vim.api.nvim_create_autocmd("User", {
-		group = "CocGroup",
+		group = "ConfigCoc",
 		pattern = "CocJumpPlaceholder",
 		command = "call CocActionAsync('showSignatureHelp')",
 		desc = "Update signature help on jump placeholder",
 	})
 	vim.api.nvim_set_hl(0, "CocHintSign", { fg = "#15aabf" })
 	vim.api.nvim_set_hl(0, "CocUnusedHighlight", { fg = "#c0c0c0", italic = true })
-
-	setup_docs()
 end
 
 return {
 	"neoclide/coc.nvim",
 	branch = "release",
-	dependencies = {
-		-- "theniceboy/vim-snippets",
-		-- "honza/vim-snippets",
-	},
-	build = {
-		"brew install lua-language-server",
-		"brew install bash-language-server",
-		"pip3 install pynvim",
-	},
-	config = coc_cfgs,
+	init = function()
+		vim.g.coc_global_extensions = {
+			"coc-explorer", "coc-snippets", "coc-translator", "coc-vimtex",
+			"coc-clangd", "coc-css", "coc-html", "coc-json", "coc-lua", "coc-vimlsp", "coc-yaml",
+		}
+	end,
+	config = setup_coc,
 }
