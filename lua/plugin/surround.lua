@@ -1,9 +1,11 @@
--- Add/change/delete surrounding delimiter pairs with ease. Written with ❤️ in Lua.
+-- https://github.com/kylechui/nvim-surround
+-- Add/change/delete surrounding delimiter pairs with ease. Written with :heart: in Lua.
+
 return {
 	"kylechui/nvim-surround",
 	version = "*",
 	event = "VeryLazy",
-	config = function()
-		require("nvim-surround").setup({})
-	end,
+
+	-- Keep S and gS for visual selections. Normal-mode S still saves the file.
+	opts = {},
 }
