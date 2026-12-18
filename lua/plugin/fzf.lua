@@ -1,35 +1,35 @@
 -- https://github.com/ibhagwan/fzf-lua
 -- Improved fzf.vim written in lua
 
-local function fzf_cfg()
-	local fzf = require("fzf-lua")
-	local m = { noremap = true }
-	vim.keymap.set("n", "<c-f>", function()
-		-- fzf.live_grep_resume({ multiprocess = true, debug = true })
-		fzf.grep({ search = "", fzf_opts = { ["--layout"] = "default" } })
-	end, m)
-	vim.keymap.set("x", "<c-f>", function()
-		-- fzf.live_grep_resume({ multiprocess = true, debug = true })
-		fzf.grep_visual({ fzf_opts = { ["--layout"] = "default" } })
-	end, m)
-	fzf.setup({
-		global_resume = true,
-		global_resume_query = true,
-		winopts = {
-			preview = {
-				-- default = "bat",
-				layout = "vertical", -- horizontal|vertical|flex
-			},
-		},
+local function search_project()
+	-- Skip the initial grep prompt and filter all matching lines directly in fzf.
+	require("fzf-lua").grep({ search = "", fzf_opts = { ["--layout"] = "default" } })
+end
+
+local function search_selection()
+	require("fzf-lua").grep_visual({ fzf_opts = { ["--layout"] = "default" } })
+end
+
+return {
+	"ibhagwan/fzf-lua",
+	dependencies = { "nvim-tree/nvim-web-devicons" },
+	keys = {
+		{ "<C-f>", search_project, mode = "n", desc = "Search project contents" },
+		{ "<C-f>", search_selection, mode = "x", desc = "Search project for selected text" },
+	},
+	opts = {
+		winopts = { preview = { layout = "vertical" } },
 		keymap = {
+			-- Neovim window and preview controls
 			builtin = {
-				["<c-f>"] = "toggle-fullscreen",
-				["<c-r>"] = "toggle-preview-wrap",
-				["<c-p>"] = "toggle-preview",
-				["<c-y>"] = "preview-page-down",
-				["<c-l>"] = "preview-page-up",
-				["<S-left>"] = "preview-page-reset",
+				["<C-f>"] = "toggle-fullscreen",
+				["<C-r>"] = "toggle-preview-wrap",
+				["<C-p>"] = "toggle-preview",
+				["<C-y>"] = "preview-page-down",
+				["<C-l>"] = "preview-page-up",
+				["<S-Left>"] = "preview-reset",
 			},
+			-- Native fzf actions for the query and results list
 			fzf = {
 				["esc"] = "abort",
 				["ctrl-h"] = "unix-line-discard",
@@ -42,12 +42,5 @@ local function fzf_cfg()
 				["ctrl-u"] = "up",
 			},
 		},
-	})
-end
-
-return {
-	"ibhagwan/fzf-lua",
-	dependencies = { "nvim-tree/nvim-web-devicons" },
-	keys = { "<c-f>" },
-	config = fzf_cfg,
+	},
 }
