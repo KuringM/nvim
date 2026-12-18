@@ -23,7 +23,7 @@ end
 
 return {
 	-- https://github.com/theniceboy/nvim-deus
-	-- Use Deus as the default Neovim color scheme.
+	-- vim-deus with treesitter support
 	{
 		"theniceboy/nvim-deus",
 		lazy = false,
@@ -32,7 +32,7 @@ return {
 	},
 
 	-- https://github.com/nvim-zh/colorful-winsep.nvim
-	-- Highlight the active window with colored separators.
+	-- Make your nvim window separators colorful
 	{
 		"nvim-zh/colorful-winsep.nvim",
 		event = "WinNew",

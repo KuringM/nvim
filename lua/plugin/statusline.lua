@@ -1,5 +1,5 @@
 -- https://github.com/nvim-lualine/lualine.nvim
--- Show editing mode, input source, Git changes and file details in a global statusline.
+-- A blazing fast and easy to configure neovim statusline plugin written in pure lua.
 
 local ime_icons = {
 	["com.apple.keylayout.Colemak"] = "󰌌 US",
