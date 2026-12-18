@@ -13,6 +13,14 @@ end
 
 local function highlight(buf, lang)
 	local ok = pcall(vim.treesitter.start, buf, lang)
+	if lang == "bash" then
+		-- A parser can start without highlight queries and clear Vim syntax.
+		local valid, query = pcall(vim.treesitter.query.get, lang, "highlights")
+		if not ok or not valid or not query then
+			vim.bo[buf].syntax = "sh"
+		end
+	end
+
 	-- VimTeX and UltiSnips also inspect legacy syntax groups in math zones.
 	if ok and (lang == "markdown" or lang == "latex") then
 		vim.bo[buf].syntax = vim.bo[buf].filetype
@@ -21,6 +29,9 @@ local function highlight(buf, lang)
 end
 
 local function setup_treesitter()
+	-- Neovim detects shell scripts as sh, but the parser and queries use bash.
+	vim.treesitter.language.register("bash", "sh")
+
 	local ts = require("nvim-treesitter")
 	local pending = {}
 	local available = require("nvim-treesitter.parsers")

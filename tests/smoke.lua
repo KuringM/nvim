@@ -92,11 +92,25 @@ package.loaded["nvim-treesitter"] = {
 }
 local installed = { markdown = true }
 local started
+local bash_query = true
 vim.treesitter = {
-	language = { get_lang = identity },
+	language = {
+		register = function(lang, ft)
+			assert(lang == "bash" and ft == "sh")
+			vim.treesitter.language.get_lang = function(name)
+				return name == ft and lang or name
+			end
+		end,
+		get_lang = identity,
+	},
+	query = { get = function(lang, kind)
+		assert(lang == "bash" and kind == "highlights")
+		return bash_query
+	end },
 	start = function(_, lang)
 		assert(installed[lang])
 		started = lang
+		vim.bo[1].syntax = ""
 	end,
 }
 vim.api.nvim_list_bufs = function() return { 1 } end
@@ -109,8 +123,18 @@ events.FileType({ buf = 1 })
 installed.json = true
 callbacks[1]()
 assert(#requests == 1 and started == "json")
+-- Keep the sh filetype for LSP while selecting the Bash parser for highlighting.
+vim.bo[1].filetype = "sh"
+events.FileType({ buf = 1 })
+assert(vim.bo[1].syntax == "sh" and requests[2][1] == "bash")
+installed.bash = true
+callbacks[2]()
+assert(started == "bash" and vim.bo[1].filetype == "sh" and vim.bo[1].syntax == "")
+bash_query = nil
+events.FileType({ buf = 1 })
+assert(vim.bo[1].syntax == "sh" and #requests == 2)
 vim.bo[1].filetype = "rust"
 events.FileType({ buf = 1 })
 events.FileType({ buf = 1 })
-assert(#requests == 2 and requests[2][1] == "rust")
+assert(#requests == 3 and requests[3][1] == "rust")
 print(("OK: %d modules, %d plugin specs"):format(#specs, #vim.tbl_keys(seen)))
