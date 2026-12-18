@@ -1,60 +1,61 @@
 -- https://github.com/luukvbaal/statuscol.nvim
 -- Status column plugin that provides a configurable 'statuscolumn' and click handlers.
 
+local max_depth = 8
+local markers = {}
+
+-- Cache the formatted cells since the status column is drawn for every visible line.
+for depth = 0, max_depth do
+	markers[depth] = "%#FoldCol" .. depth .. "# "
+end
+
+local function fold_marker(args)
+	local depth = vim.fn.foldlevel(args.lnum)
+	return markers[math.min(depth, max_depth)] or markers[0]
+end
+
+-- Interpolate each RGB channel from the Normal background to its foreground.
+local function blend(bg, fg, weight)
+	local function channel(scale)
+		local start = math.floor(bg / scale) % 256
+		local finish = math.floor(fg / scale) % 256
+		return math.floor(start + (finish - start) * weight + 0.5)
+	end
+
+	return channel(0x10000) * 0x10000 + channel(0x100) * 0x100 + channel(1)
+end
+
+local function update_fold_colors()
+	local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
+	local dark = vim.o.background == "dark"
+	local bg = normal.bg or (dark and 0x000000 or 0xffffff)
+	local fg = normal.fg or (dark and 0xffffff or 0x000000)
+
+	-- Keep unfolded lines transparent when the theme has no background.
+	vim.api.nvim_set_hl(0, "FoldCol0", { bg = normal.bg or "NONE" })
+	for depth = 1, max_depth do
+		vim.api.nvim_set_hl(0, "FoldCol" .. depth, { bg = blend(bg, fg, depth / max_depth) })
+	end
+end
+
 return {
 	"luukvbaal/statuscol.nvim",
 	config = function()
-		local function hexToRgb(hex_str)
-			local hex = "[abcdef0-9][abcdef0-9]"
-			local pat = "^#(" .. hex .. ")(" .. hex .. ")(" .. hex .. ")$"
-			hex_str = string.lower(hex_str)
-
-			assert(string.find(hex_str, pat) ~= nil, "hex_to_rgb: invalid hex_str: " .. tostring(hex_str))
-
-			local r, g, b = string.match(hex_str, pat)
-			return { tonumber(r, 16), tonumber(g, 16), tonumber(b, 16) }
-		end
-		local function blend(fg, bg, alpha)
-			bg = hexToRgb(bg)
-			fg = hexToRgb(fg)
-
-			local blendChannel = function(i)
-				local ret = (alpha * fg[i] + ((1 - alpha) * bg[i]))
-				return math.floor(math.min(math.max(0, ret), 255) + 0.5)
-			end
-
-			return string.format("#%02X%02X%02X", blendChannel(1), blendChannel(2), blendChannel(3))
-		end
 		local builtin = require("statuscol.builtin")
-		local c = require("statuscol.ffidef").C
-		for i = 0, 8, 1 do
-			vim.api.nvim_set_hl(0, "FoldCol" .. i, {
-				bg = blend(
-					string.format("#%06x", vim.api.nvim_get_hl(0, { name = "Normal" }).fg),
-					string.format("#%06x", vim.api.nvim_get_hl(0, { name = "Normal" }).bg),
-					0.125 * i
-				),
-			})
-		end
+
+		update_fold_colors()
+		vim.api.nvim_create_autocmd("ColorScheme", {
+			group = vim.api.nvim_create_augroup("StatusColHighlights", { clear = true }),
+			desc = "Rebuild the fold depth gradient for the active theme",
+			callback = update_fold_colors,
+		})
+
 		require("statuscol").setup({
-			relculright = true,
+			relculright = true, -- Right-align the current line number in relative mode.
 			segments = {
 				{ text = { "%s" }, click = "v:lua.ScSa" },
 				{ text = { builtin.lnumfunc, " " }, click = "v:lua.ScLa" },
-				{
-					-- hl = 'FoldColumn',
-					text = {
-						function(args)
-							local fold_level = c.fold_info(args.wp, args.lnum).level
-							local hl = "%#FoldCol" .. fold_level .. "#"
-							if fold_level > 8 then
-								hl = "%#FoldCol8#"
-							end
-							return hl .. " "
-						end,
-					},
-					click = "v:lua.ScFa",
-				},
+				{ text = { fold_marker }, click = "v:lua.ScFa" },
 			},
 		})
 	end,
