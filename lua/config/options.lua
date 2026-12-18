@@ -4,7 +4,6 @@ local fn = vim.fn
 -- General
 opt.clipboard:append("unnamedplus")
 opt.fileencodings = { "utf-8", "ucs-bom", "gb18030" }
-opt.autochdir = true -- Follow the current file's directory
 opt.secure = true
 
 -- Windows and display

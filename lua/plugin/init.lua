@@ -43,7 +43,7 @@ local plugin_modules = {
 	-- Utilities
 	"neoclip",
 	"tabular",
-	"snacks",
+	"utilities",
 }
 
 local specs = {}

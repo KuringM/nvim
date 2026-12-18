@@ -1,29 +1,27 @@
 -- https://github.com/gelguy/wilder.nvim
 -- A more adventurous wildmenu
 
-local function wilder_cfg()
+local function setup_wilder()
 	local wilder = require("wilder")
 	wilder.setup({
 		modes = { ":", "/", "?" },
-		-- next_key = "<Tab>",
-		-- previous_key = "<S-Tab>",
+
 		next_key = "<C-I>",
 		previous_key = "<C-N>",
 	})
 
-	-- Pipeline
 	wilder.set_option("pipeline", {
 		wilder.branch(
 			wilder.python_file_finder_pipeline({
 				file_command = { "rg", "--files" },
-				dir_command = { "fd", "-tf" },
+				dir_command = { "fd", "--type", "d" },
 				filters = { "fuzzy_filter", "difflib_sorter" },
 			}),
 			wilder.cmdline_pipeline({
 				language = "vim",
 				fuzzy = 1,
 			}),
-			-- wilder.search_pipeline()
+
 			wilder.python_search_pipeline({
 				pattern = wilder.python_fuzzy_pattern(),
 				sorter = wilder.python_difflib_sorter(),
@@ -32,14 +30,12 @@ local function wilder_cfg()
 		),
 	})
 
-	-- Popupmenu renderer theme
 	wilder.set_option(
 		"renderer",
-		wilder.popupmenu_renderer(wilder.popupmenu_border_theme({
+		wilder.popupmenu_renderer(wilder.popupmenu_palette_theme({
 			highlighter = {
 				wilder.basic_highlighter(),
-				wilder.lua_pcre2_highlighter(), -- requires `luarocks install pcre2`
-				wilder.lua_fzy_highlighter(), -- requires fzy-lua-native vim plugin found at https://github.com/romgrk/fzy-lua-native
+				wilder.lua_fzy_highlighter(),
 			},
 			highlights = {
 				accent = wilder.make_hl("WilderAccent", "Pmenu", { { a = 1 }, { a = 1 }, { foreground = "#f4468f" } }),
@@ -48,29 +44,10 @@ local function wilder_cfg()
 			left = { " ", wilder.popupmenu_devicons() },
 			right = { " ", wilder.popupmenu_scrollbar() },
 			border = "rounded",
-		}))
-	)
-
-	--  popupmenu palette theme
-	wilder.set_option(
-		"renderer",
-		wilder.popupmenu_renderer(wilder.popupmenu_palette_theme({
-			highlighter = {
-				wilder.basic_highlighter(),
-				wilder.lua_pcre2_highlighter(), -- requires `luarocks install pcre2`
-				wilder.lua_fzy_highlighter(), -- requires fzy-lua-native vim plugin found at https://github.com/romgrk/fzy-lua-native
-			},
-			highlights = {
-				accent = wilder.make_hl("WilderAccent", "Pmenu", { { a = 1 }, { a = 1 }, { foreground = "#f4468f" } }),
-				border = "Normal", -- highlight to use for the border
-			},
-			left = { " ", wilder.popupmenu_devicons() },
-			right = { " ", wilder.popupmenu_scrollbar() },
-			border = "rounded",
-			max_height = "25%", -- max height of the palette
-			min_height = 0, -- set to the same as 'max_height' for a fixed height window
-			prompt_position = "top", -- 'top' or 'bottom' to set the location of the prompt
-			reverse = 0, -- set to 1 to reverse the order of the list, use in combination with 'prompt_position'
+			max_height = "25%",
+			min_height = 0,
+			prompt_position = "top",
+			reverse = 0,
 		}))
 	)
 end
@@ -80,12 +57,7 @@ return {
 	dependencies = {
 		"nvim-tree/nvim-web-devicons",
 		"romgrk/fzy-lua-native",
-		"nixprime/cpsm",
-		"roxma/nvim-yarp",
-		"roxma/vim-hug-neovim-rpc",
 	},
-	build = {
-		"luarocks install pcre2",
-	},
-	config = wilder_cfg,
+	build = ":UpdateRemotePlugins",
+	config = setup_wilder,
 }

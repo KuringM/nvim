@@ -17,9 +17,9 @@ autocmd("BufEnter", {
 			return
 		end
 
-		local dir = fn.fnamemodify(path, ":h")
+		local dir = vim.fs.root(event.buf, { "__vim_project_root", ".git" }) or vim.fs.dirname(path)
 		if fn.isdirectory(dir) == 1 then
-			vim.cmd("lcd " .. fn.fnameescape(dir))
+			vim.cmd.lcd({ args = { dir } })
 		end
 	end,
 })
