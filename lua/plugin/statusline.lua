@@ -1,102 +1,66 @@
 -- https://github.com/nvim-lualine/lualine.nvim
--- A blazing fast and easy to configure neovim statusline plugin written in pure lua.
+-- Show editing mode, input source, Git changes and file details in a global statusline.
 
-local uv = vim.loop
-local ime_icon = ""
-local timer = nil
+local ime_icons = {
+	["com.apple.keylayout.Colemak"] = "󰌌 US",
+	["com.apple.inputmethod.SCIM.ITABC"] = "拼",
+}
 
--- 异步刷新输入法状态
-local function update_ime_status()
-	uv.spawn("im-select", {
-		args = {},
-	}, function(code, signal)
-		-- 读取输出
-		local stdout = uv.new_pipe(false)
-		local handle
-		handle = uv.spawn("im-select", { stdio = { nil, stdout, nil } }, function()
-			stdout:read_stop()
-			stdout:close()
-			handle:close()
-		end)
-		stdout:read_start(function(err, data)
-			if err then
-				return
-			end
-			if data then
-				local id = data:gsub("%s+", "")
-				if id == "com.apple.keylayout.Colemak" then
-					ime_icon = "󰌌 US"
-				elseif id == "com.apple.inputmethod.SCIM.ITABC" then
-					ime_icon = "拼"
-				else
-					ime_icon = ""
-				end
-			end
-		end)
-	end)
-end
-
--- 定时刷新(每 2 秒)
-timer = uv.new_timer()
-timer:start(0, 2000, vim.schedule_wrap(update_ime_status))
-
--- lualine 组件
-local function ime_status()
-	return ime_icon
-end
-
-local function cfg()
-	-- cool function for progress
-	local progress = function()
-		return "%l/%L:%c"
+local function make_ime_status()
+	if not vim.system or vim.fn.has("mac") == 0 or vim.fn.executable("im-select") == 0 then
+		return nil
 	end
-	require("lualine").setup({
-		options = {
-			icons_enabled = true,
-			theme = "auto",
-			component_separators = { left = "", right = "" },
-			section_separators = { left = "", right = "" },
-			disabled_filetypes = {
-				statusline = {},
-				winbar = {},
-			},
-			ignore_focus = {},
-			always_divide_middle = true,
-			globalstatus = true,
-			refresh = {
-				statusline = 1000,
-				tabline = 1000,
-				winbar = 1000,
-			},
-		},
-		sections = {
-			lualine_a = { "mode", ime_status },
-			lualine_b = { "branch", "diff", "diagnostics" },
-			lualine_c = { "filename" },
-			lualine_x = {},
-			lualine_y = { "filesize", "encoding", "fileformat", "filetype" },
-			lualine_z = { progress, "progress", "selectioncount" },
-		},
-		inactive_sections = {
-			lualine_a = {},
-			lualine_b = {},
-			lualine_c = { "filename" },
-			lualine_x = { "location" },
-			lualine_y = {},
-			lualine_z = {},
-		},
-		tabline = {},
-		winbar = {},
-		inactive_winbar = {},
-		extensions = {},
-	})
+
+	local uv = vim.uv or vim.loop
+	local icon = ""
+	local pending = false
+	local next_check = 0
+
+	-- Reuse Lualine's refresh cycle instead of running a separate timer.
+	return function()
+		local now = uv.now()
+		if pending or now < next_check then
+			return icon
+		end
+
+		next_check = now + 2000
+		pending = true
+		local ok = pcall(vim.system, { "im-select" }, { text = true, timeout = 1500 }, function(result)
+			pending = false
+			local id = vim.trim(result.stdout or "")
+			if result.code == 0 and id ~= "" then
+				icon = ime_icons[id] or ""
+			else
+				icon = ""
+			end
+		end)
+
+		if not ok then
+			pending = false
+			icon = ""
+		end
+		return icon
+	end
+end
+
+local function position()
+	return "%l/%L:%c"
 end
 
 return {
 	"nvim-lualine/lualine.nvim",
 	dependencies = { "nvim-tree/nvim-web-devicons" },
-	-- You can optionally lazy-load heirline on UiEnter
-	-- to make sure all required plugins and colorschemes are loaded before setup
-	-- event = "UiEnter",
-	config = cfg,
+	opts = function()
+		return {
+			options = { globalstatus = true },
+			sections = {
+				lualine_a = { "mode", make_ime_status() },
+				lualine_b = { "branch", "diff", "diagnostics" },
+				lualine_c = { "filename" },
+				lualine_x = {}, -- File metadata is grouped in section Y.
+				lualine_y = { "filesize", "encoding", "fileformat", "filetype" },
+				lualine_z = { position, "progress", "selectioncount" },
+			},
+		}
+	end,
 }
