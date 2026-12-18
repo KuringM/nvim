@@ -77,3 +77,9 @@ if not uv.fs_stat(machine_config) then
 end
 
 require("machine_specific")
+
+-- Existing machine_specific.lua files are never regenerated. Respect explicit overrides.
+local python = vim.fs.joinpath(fn.stdpath("data"), "py3nvim", "bin", "python")
+if not vim.g.python3_host_prog and fn.executable(python) == 1 then
+	vim.g.python3_host_prog = python
+end

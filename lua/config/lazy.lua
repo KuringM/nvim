@@ -51,7 +51,7 @@ configure_view()
 require("lazy").setup({
 	spec = require("plugin"),
 	install = { colorscheme = { "deus" } },
-	checker = { enabled = true },
+	checker = { enabled = true, notify = false },
 })
 
 vim.keymap.set("n", "<leader>pl", "<Cmd>Lazy<CR>", { silent = true, desc = "Open Lazy" })

@@ -5,11 +5,19 @@
 ## 升级与检查
 
 1. 使用 Neovim 0.12+。提前安装 Git、C 编译器、make、curl、tar 和 tree-sitter-cli 0.26.1+。Tree-sitter CLI 请通过系统包管理器安装。macOS 可用 `brew install tree-sitter-cli`。
-2. 准备 Node.js、Yarn 和安装了 pynvim 的 Python 3。检查 `lua/machine_specific.lua` 中的 Python 路径。首次启动会从模板创建这个文件，已有配置会保留。
+2. 准备 Node.js、Yarn 和安装了 pynvim 的 Python 3.11+。检查 `lua/machine_specific.lua` 中的 Python 路径。首次启动会从模板创建这个文件，已有配置会保留。
 3. 启动后运行 `:Lazy sync`，等待插件构建完成，重启，再运行 `:TSUpdate`。从 tree-sitter-manager 迁移时不必手动清空 parser 目录。
 4. 用 `:checkhealth`、`:Mason`、`:CocInfo` 和 `:ConformInfo` 检查本机环境。Wilder 的 Python 后端若未注册，可执行 `:UpdateRemotePlugins` 后重启。
 
 插件安装钩子不会再执行 Homebrew、pip 或 LuaRocks 全局安装。搜索使用 rg、fd 和 fzf。剪贴板历史需要 SQLite。其他外部工具按需安装，例如 lazygit、Skim、VimTeX 所需的 TeX 工具链和 im-select。
+
+## Python 与 UltiSnips
+
+在仓库根目录运行 `sh scripts/setup-python.sh`。测试配置使用 `NVIM_APPNAME=nvim-test sh scripts/setup-python.sh`。若默认 Python 低于 3.11，可在命令前指定已安装的解释器，例如 `PYTHON=python3.13`。脚本只在对应数据目录的 `py3nvim` 虚拟环境中安装或更新 pynvim，已有环境版本过低时会停止。
+
+完全重启后用 `:checkhealth vim.provider` 检查 Python 版本和路径。若本机配置显式指定了 `vim.g.python3_host_prog`，该路径优先。UltiSnips 初始化失败时可运行 `:lua vim.print(vim.g.UltiSnipsPythonDiagnostics)` 查看插件记录的诊断。
+
+lazy.nvim 仍在后台检查更新。使用 `:Lazy` 查看可更新的插件。
 
 ## 目录与加载顺序
 
