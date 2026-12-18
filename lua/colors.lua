@@ -1,40 +1,53 @@
-local colors = {}
+local colors = {
+	-- Editor
+	foreground = "#f8f8f2",
+	background = "#282a36",
+	selection_foreground = "#ffffff",
+	selection_background = "#44475a",
+	non_text = "#1a1a1a",
 
-colors.tan                  = "#f4c069"
-colors.red                  = "#fb4934"
-colors.red_dark             = "#a80000"
-colors.red_light            = "#ff4090"
-colors.red1                 = "#cc241d"
-colors.orange               = "#fe8019"
-colors.orange1              = "#F29A39"
-colors.orange_light         = "#f0af00"
-colors.yellow               = "#fabd2f"
-colors.yellow_light         = "#d5c4a1"
-colors.green_dark           = "#228B22"
-colors.green                = "#50de60"
-colors.green_light          = "#a0ff70"
-colors.blue                 = "#49a0f0"
-colors.blue_light           = "#83a598"
-colors.cyan                 = "#8ec07c"
-colors.ice                  = "#49a0f0"
-colors.teal                 = "#00d0c0"
-colors.turqoise             = "#2bff99"
-colors.magenta              = "#d5508f"
-colors.magenta_dark         = "#bb0099"
-colors.pink                 = "#ffa6ff"
-colors.pink_light           = "#ffb7b7"
-colors.purple               = "#C678DD"
-colors.purple_light         = "#A8D5E2"
-colors.magenta_light1       = "#BD93BD"
-colors.magenta_light2       = "#A7A2A9"
-colors.navyblue             = "#6699CC"
-colors.gray                 = "#928374"
-colors.gray_dark            = "#3c3836"
-colors.gray_darker          = "#242a32"
-colors.gray_light           = "#c0c0c0"
-colors.foreground           = "#f8f8f2"
-colors.background           = "#282a36"
-colors.selection_foreground = "#ffffff"
-colors.selection_background = "#44475a"
+	-- Neutrals
+	gray_light = "#c0c0c0",
+	gray = "#928374",
+	gray_dark = "#3c3836",
+	gray_darker = "#242a32",
+
+	-- Warm colors
+	tan = "#f4c069",
+	red = "#fb4934",
+	red_dark = "#a80000",
+	red_light = "#ff4090",
+	red1 = "#cc241d",
+	orange = "#fe8019",
+	orange1 = "#F29A39",
+	orange_light = "#f0af00",
+	yellow = "#fabd2f",
+	yellow_light = "#d5c4a1",
+
+	-- Cool colors
+	green_dark = "#228B22",
+	green = "#50de60",
+	green_light = "#a0ff70",
+	blue = "#49a0f0",
+	blue_light = "#83a598",
+	navyblue = "#6699CC",
+	cyan = "#8ec07c",
+	teal = "#00d0c0",
+	turquoise = "#2bff99",
+
+	-- Purples and pinks
+	magenta = "#d5508f",
+	magenta_dark = "#bb0099",
+	magenta_light1 = "#BD93BD",
+	magenta_light2 = "#A7A2A9",
+	pink = "#ffa6ff",
+	pink_light = "#ffb7b7",
+	purple = "#C678DD",
+	purple_light = "#A8D5E2",
+}
+
+-- Preserve existing names for local configurations.
+colors.ice = colors.blue
+colors.turqoise = colors.turquoise
 
 return colors
