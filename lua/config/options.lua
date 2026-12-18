@@ -1,131 +1,66 @@
--- =======================================
--- General
--- =======================================
-
-vim.opt.encoding = "utf-8"
-vim.opt.clipboard:append({ "unnamedplus" }) -- Copy paste between vim and everything else
-vim.opt.autoread = true
-vim.opt.number = true -- Line numbers
-vim.opt.relativenumber = true -- Line relative numbers
-vim.opt.cursorline = true -- Enable highlighting of the current line
-vim.opt.hidden = true -- Required to keep multiple buffers open multiple buffers
-vim.opt.wrap = true -- Text surround below line
-vim.opt.scrolloff = 4 -- Leave 4 lines down cursor"
-
--- =======================================
--- Indentation
--- =======================================
-
-vim.o.expandtab = false -- Don't use softtabstop spaces instead of tab characters for indentation
-vim.o.smarttab = true
-vim.opt.tabstop = 2 -- <TAB> in file represent 2 space
-vim.opt.shiftwidth = 2 -- Indent by 2 spaces when using >>, <<,== etc.
-vim.opt.softtabstop = 2 -- Indent by 2 when pressing <TAB>
-vim.opt.autoindent = true -- Keep indentation from previous line
-
--- =======================================
--- Search
--- =======================================
-
-vim.opt.ignorecase = true
-vim.opt.smartcase = true
-vim.o.incsearch = true
-vim.opt.inccommand = "split"
-
--- =======================================
--- Timeout
--- =======================================
-
-vim.opt.timeout = true -- No timeout
-vim.opt.timeoutlen = 500
-vim.opt.ttimeoutlen = 0 -- No timeoutlen for preeing keys
-
--- =======================================
--- Completion
--- =======================================
-
-vim.opt.completeopt = "longest,noinsert,menuone,noselect,preview"
-vim.o.completeopt = "menuone,noinsert,noselect,preview"
-
--- =======================================
--- Window
--- =======================================
-
-vim.opt.splitright = true -- Horizontal splits will automatically be below
-vim.opt.splitbelow = true -- Vertical splits will automatically be to the right
-
--- =======================================
--- Encoding
--- =======================================
-
-vim.opt.fileencodings = "utf-8,ucs-bom,gb18030"
-
--- =======================================
--- Performance
--- =======================================
-
-vim.opt.updatetime = 100 -- Faster completion
-
--- =======================================
--- Security
--- =======================================
-
-vim.opt.exrc = true
-vim.opt.secure = true
-
--- =======================================
--- Other: To be confirmed
--- =======================================
-
-vim.env.NVIM_TUI_ENABLE_TRUE_COLOR = 1
-vim.opt.autochdir = true -- Your working directory will always be the same as your working directory
-vim.opt.list = true -- Show space,tabs,newlines,trailing space,wrapped lines
-vim.opt.listchars = "tab:|\\ ,trail:▫" -- Show char for tabs,trailing space
-vim.opt.viewoptions = "cursor,folds,slash,unix"
-vim.opt.tw = 0 -- Maximum worth for inserting text
-vim.opt.indentexpr = ""
-vim.opt.foldmethod = "indent"
-vim.opt.foldlevel = 99
-vim.opt.foldenable = true
-vim.o.foldlevelstart = 99
-vim.opt.formatoptions = vim.o.formatoptions:gsub("tc", "")
--- vim.o.noshowmode       = true                      -- We don't need to see things like -- INSERT -- anymore
-vim.opt.showcmd = true
-vim.opt.wildmenu = true
-vim.opt.shortmess = vim.o.shortmess .. "c" -- Don't pass messages to |ins-completion-menu|.
-vim.opt.ttyfast = true -- should make scrolling faster
--- vim.opt.lazyredraw     = true                      -- same as above
-vim.opt.visualbell = true
--- vim.opt.colorcolumn    = '100'
-vim.opt.virtualedit = "block"
--- vim.opt fileencoding
--- vim.opt.termencoding  = 'utf-8'
--- vim.opt spell check identify en_us and cjk
-vim.opt.spell = false
-vim.opt.spelllang = { "en" }
-vim.o.compatible = false
-
--- =======================================
--- 临时目录设置（backup / undo）
--- =======================================
+local opt = vim.opt
 local fn = vim.fn
-local cache_tmp = fn.stdpath("cache") .. "/tmp"
 
-fn.mkdir(cache_tmp .. "/backup", "p")
-fn.mkdir(cache_tmp .. "/undo", "p")
+-- 文件与目录
+opt.clipboard:append("unnamedplus")
+opt.fileencodings = { "utf-8", "ucs-bom", "gb18030" }
+opt.autochdir = true
+opt.secure = true
 
-vim.opt.backupdir = { cache_tmp .. "/backup", "." }
-vim.opt.directory = { cache_tmp .. "/backup", "." }
+-- 窗口与显示
+opt.number = true
+opt.relativenumber = true
+opt.cursorline = true
+opt.scrolloff = 4
+opt.splitright = true
+opt.splitbelow = true
+opt.list = true
+opt.listchars = { tab = "| ", trail = "▫" }
+opt.visualbell = true
+opt.virtualedit = "block"
 
-if fn.has("persistent_undo") == 1 then
-	vim.opt.undofile = true
-	vim.opt.undodir = { cache_tmp .. "/undo", "." }
-end
+-- 使用实际的 Tab 字符，显示宽度和缩进步长均为两列。
+opt.expandtab = false
+opt.tabstop = 2
+opt.shiftwidth = 2
+opt.softtabstop = 2
+opt.formatoptions:remove({ "t", "c" }) -- 禁止正文和注释按 textwidth 自动折行
 
--- =======================================
--- 光标恢复
--- =======================================
+-- 折叠与视图
+opt.foldmethod = "indent"
+opt.foldlevel = 99
+opt.foldlevelstart = 99
+opt.viewoptions = { "cursor", "folds", "slash", "unix" }
+
+-- 搜索、替换与补全
+opt.ignorecase = true
+opt.smartcase = true
+opt.inccommand = "split"
+opt.completeopt = { "menuone", "noinsert", "noselect", "preview" }
+opt.shortmess:append("c") -- 隐藏插入模式的补全消息
+
+-- 时间单位为毫秒
+opt.timeoutlen = 500 -- 等待组合键的后续按键
+opt.ttimeoutlen = 0 -- 不额外等待终端按键序列
+opt.updatetime = 100 -- 影响 CursorHold 和交换文件写入
+
+-- 保留原有缓存路径，确保已有的撤销历史仍可读取。
+local cache = vim.fs.joinpath(fn.stdpath("cache"), "tmp")
+local backup = vim.fs.joinpath(cache, "backup")
+local undo = vim.fs.joinpath(cache, "undo")
+
+fn.mkdir(backup, "p")
+fn.mkdir(undo, "p")
+opt.backupdir = { backup, "." }
+opt.directory = { backup, "." }
+opt.undodir = { undo, "." }
+opt.undofile = true
+
+-- 恢复上次编辑的行
+local group = vim.api.nvim_create_augroup("ConfigOptions", { clear = true })
 vim.api.nvim_create_autocmd("BufReadPost", {
+	group = group,
+	desc = "恢复上次编辑的行",
 	callback = function()
 		local row = fn.line([['"]])
 		if row > 1 and row <= fn.line("$") then
@@ -134,34 +69,25 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 	end,
 })
 
--- =======================================
--- 终端设置
--- =======================================
+-- 内置终端
 vim.api.nvim_create_autocmd("TermOpen", {
+	group = group,
 	pattern = "term://*",
 	command = "startinsert",
 })
 
-vim.keymap.set("t", "<C-N>", [[<C-\><C-N>]], { noremap = true, silent = true })
-vim.keymap.set("t", "<C-O>", [[<C-\><C-N><C-O>]], { noremap = true, silent = true })
+vim.keymap.set("t", "<C-N>", [[<C-\><C-N>]], { silent = true, desc = "退出终端输入模式" })
+vim.keymap.set("t", "<C-O>", [[<C-\><C-N><C-O>]], { silent = true, desc = "跳回上一位置" })
 
--- =======================================
--- 加载 machine_specific.lua
--- =======================================
-local config_path = fn.stdpath("config")
-local current_config_path = vim.fs.joinpath(config_path, "lua", "machine_specific.lua")
-local default_config_path = vim.fs.joinpath(config_path, "lua", "config", "_machine_specific_default.lua")
-
-if not vim.loop.fs_stat(current_config_path) then
-	local default_config_file = io.open(default_config_path, "rb")
-	if default_config_file then
-		local content = default_config_file:read("*all")
-		local current_config_file = io.open(current_config_path, "wb")
-		if current_config_file then
-			current_config_file:write(content)
-			current_config_file:close()
-		end
-		default_config_file:close()
+-- 首次启动时从模板创建本机配置，后续启动保留本地修改。
+local uv = vim.uv or vim.loop
+local lua_dir = vim.fs.joinpath(fn.stdpath("config"), "lua")
+local machine_config = vim.fs.joinpath(lua_dir, "machine_specific.lua")
+if not uv.fs_stat(machine_config) then
+	local template = vim.fs.joinpath(lua_dir, "config", "_machine_specific_default.lua")
+	local ok, err = uv.fs_copyfile(template, machine_config, { excl = true })
+	if not ok then
+		error("创建本机配置失败: " .. tostring(err))
 	end
 end
 
