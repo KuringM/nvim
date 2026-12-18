@@ -1,37 +1,34 @@
 local colors = require("colors")
-local G = require("G")
+local highlight = vim.api.nvim_set_hl
 
--- ban markdown markdown_recommended_style, like expandtab tabstop=4 softtabstop=4 shiftwidth=4!
+-- Keep the editor's indentation settings for Markdown.
 vim.g.markdown_recommended_style = 0
--- vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, { pattern = "*.md", command = "setlocal spell" })
 
-G.hl({
-	-- markdowm.vim syntax style rebulid
-	{ "markdownH1"          , { fg = colors.red              , bold = true } }   ,
-	{ "markdownH2"          , { fg = colors.orange           , bold = true } }   ,
-	{ "markdownH3"          , { fg = colors.blue             , bold = true } }   ,
-	{ "markdownH4"          , { fg = colors.green_dark       , bold = true } }   ,
-	{ "markdownH5"          , { fg = colors.red              , bold = true } }   ,
-	{ "markdownH6"          , { fg = colors.purple           , bold = true } }   ,
-	{ "texMathZoneTD"       , { fg = colors.yellow_light } } ,
-	{ "texMathZoneTI"       , { fg = colors.yellow_light } } ,
-	{ "mkdNonListItemBlock" , { fg = colors.yellow_light } } ,
-	{ "texMathDelim"        , { fg = colors.red1 } }         ,
-	{ "texDelim"            , { fg = colors.red1 } }         ,
-	{ "texMathSymbol"       , { fg = colors.gray             , italic = true } } ,
-	{ "texCmdGreek"         , { fg = colors.gray             , italic = true } } ,
-	{ "texMathCmd"          , { fg = colors.gray } }         ,
-	{ "texTabularChar"      , { fg = colors.gray             , italic = true } } ,
-	{ "texMathStyleConcArg" , { fg = colors.gray             , italic = true } } ,
-	{ "texEnvMArgName"      , { fg = colors.gray             , italic = true } } ,
-	})
+local headings = { colors.red, colors.orange, colors.blue, colors.green_dark, colors.red, colors.purple }
+for level, color in ipairs(headings) do
+	highlight(0, "markdownH" .. level, { fg = color, bold = true })
+end
 
--- 在 Markdown 文件里，把 xmlCommentError 改成 Comment
+-- Embedded TeX
+for _, name in ipairs({ "texMathZoneTD", "texMathZoneTI", "mkdNonListItemBlock" }) do
+	highlight(0, name, { fg = colors.yellow_light })
+end
+
+highlight(0, "texMathDelim", { fg = colors.red1 })
+highlight(0, "texDelim", { fg = colors.red1 })
+highlight(0, "texMathCmd", { fg = colors.gray })
+
+for _, name in ipairs({ "texMathSymbol", "texCmdGreek", "texTabularChar", "texMathStyleConcArg", "texEnvMArgName" }) do
+	highlight(0, name, { fg = colors.gray, italic = true })
+end
+
+-- Reapply syntax links without accumulating callbacks as files open.
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = "markdown",
-  callback = function()
-    -- 强制重定义 xmlCommentError, cErrInBracket
-    vim.cmd("highlight! link xmlCommentError Comment")
-    vim.cmd("highlight! link cErrInBracket Comment")
-  end,
+	group = vim.api.nvim_create_augroup("MarkdownSyntaxLinks", { clear = true }),
+	pattern = "markdown",
+	desc = "Link embedded syntax errors to Comment",
+	callback = function()
+		vim.cmd("highlight! link xmlCommentError Comment")
+		vim.cmd("highlight! link cErrInBracket Comment")
+	end,
 })
