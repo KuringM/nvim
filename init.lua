@@ -17,5 +17,5 @@ load_module("config.lazy")
 
 -- Custom scripts
 load_module("script.compile_run")
-load_module("script.sortABC")
-load_module("script.im-select")
+load_module("script.sort_brackets")
+load_module("script.ime")

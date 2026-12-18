@@ -1,5 +1,4 @@
--- -- Fix `gf` command on lua files.
-vim.opt_local.suffixesadd:prepend(".lua")
-vim.opt_local.suffixesadd:prepend("init.lua")
-vim.opt_local.path:prepend(vim.fn.stdpath("config") .. "/lua")
-vim.opt_local.path:prepend(vim.fn.stdpath("config") .. "/lua/plugin")
+-- Resolve both module.lua and module/init.lua with gf.
+local root = vim.fs.joinpath(vim.fn.stdpath("config"), "lua")
+vim.opt_local.suffixesadd:prepend({ ".lua", "/init.lua" })
+vim.opt_local.path:prepend({ root, vim.fs.joinpath(root, "plugin", "**") })
