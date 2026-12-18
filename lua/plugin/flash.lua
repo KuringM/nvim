@@ -5,47 +5,33 @@ return {
 	"folke/flash.nvim",
 	event = "VeryLazy",
 	opts = {
-		search = {
-			mode = "fuzzy",
-		},
+		search = { mode = "fuzzy" },
 		label = {
-			style = "overlay", ---@type "eol" | "overlay" | "right_align" | "inline" -- position of the label extmark
-			reuse = "all", ---@type "lowercase" | "all"
-			rainbow = {
-				enabled = true,
-				shade = 8,
-			},
+			reuse = "all",
+			rainbow = { enabled = true, shade = 8 },
+		},
+		modes = {
+			-- Reserve T for Tree-sitter selection and ; for the command line.
+			char = { keys = { "f", "F", "t", "," } },
 		},
 	},
 	keys = {
-		-- {
-		-- 	"<ESC>",
-		-- 	mode = { "n" },
-		-- 	function()
-		-- 		require("flash").jump({
-		-- 			remote_op = {
-		-- 				restore = true,
-		-- 				motion = true,
-		-- 			},
-		-- 		})
-		-- 	end,
-		-- 	desc = "Flash",
-		-- },
 		{
 			"T",
-			mode = { "n", "o", "x" },
 			function()
 				require("flash").treesitter()
 			end,
-			desc = "Flash Treesitter",
+			mode = { "n", "o", "x" },
+			desc = "Select a Tree-sitter node",
 		},
 		{
 			"/",
-			mode = { "o", "x" },
 			function()
 				require("flash").treesitter_search()
 			end,
-			desc = "Flash Treesitter Search",
+			-- Keep native / search in Normal mode.
+			mode = { "o", "x" },
+			desc = "Search for a Tree-sitter node",
 		},
 	},
 }
