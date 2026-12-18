@@ -3,38 +3,22 @@
 
 return {
 	"shellRaining/hlchunk.nvim",
-	ft= {"lua", "py", "sh", },
-	config = function()
-		require("hlchunk").setup({
-			chunk = {
-				enable = true,
-				use_treesitter = true,
-				style = {
-					{ fg = "#806d9c" },
-				},
-			},
-			indent = {
-				enable = true,
-				chars = { "│", "¦", "┆", "┊" },
-				use_treesitter = true,
-				style = {
-					vim.fn.synIDattr(vim.fn.synIDtrans(vim.fn.hlID("Whitespace")), "fg", "gui"),
-				},
-			},
-			line_num = {
-				enable = true,
-				use_treesitter = true,
-			},
-			blank = {
-				enable = false,
-				chars = {
-					" ",
-				},
-				style = {
-					{ bg = vim.fn.synIDattr(vim.fn.synIDtrans(vim.fn.hlID("cursorline")), "bg", "gui") },
-					{ bg = "", fg = "" },
-				},
-			},
-		})
-	end,
+	ft = { "lua", "python", "sh" },
+	opts = {
+		chunk = {
+			enable = true,
+			style = { { fg = "#806d9c" } },
+		},
+		indent = {
+			enable = true,
+			use_treesitter = true,
+			chars = { "│", "¦", "┆", "┊" },
+			-- Follow the active theme without copying its color at startup.
+			style = { { link = "Whitespace" } },
+		},
+		line_num = {
+			enable = true,
+			use_treesitter = true,
+		},
+	},
 }
