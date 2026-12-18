@@ -11,7 +11,7 @@ load_module("config.options")
 load_module("config.keymaps")
 load_module("config.autocmd")
 
-load_module("lazynvim")
+load_module("config.lazy")
 
 -- Custom scripts
 load_module("script.compile_run")
