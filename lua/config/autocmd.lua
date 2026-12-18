@@ -1,48 +1,94 @@
--- Auto change directory to current dir
-vim.api.nvim_create_autocmd("BufEnter", { pattern = "*", command = "lcd %:p:h" })
+local api = vim.api
+local fn = vim.fn
+local autocmd = api.nvim_create_autocmd
+local group = api.nvim_create_augroup("ConfigAutocmds", { clear = true })
 
--- 设置 autocmd 以识别 JSON 文件并将其视为 JSONC
-vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
-	pattern = { "*.json" },
-	command = "set filetype=jsonc",
-})
+-- Files and windows
+autocmd("BufEnter", {
+	group = group,
+	desc = "Keep a separate working directory for each file window",
+	callback = function(event)
+		if vim.bo[event.buf].buftype ~= "" then
+			return
+		end
 
--- highlighting a selection on yank
-vim.api.nvim_create_autocmd("TextYankPost", {
-	group = vim.api.nvim_create_augroup("highlight_yank", {}),
-	desc = "Hightlight selection on yank",
-	pattern = "*",
-	callback = function()
-		vim.highlight.on_yank({ higroup = "IncSearch", timeout = 100 })
+		local path = api.nvim_buf_get_name(event.buf)
+		if path == "" or path:match("^%a[%w+.-]*://") then
+			return
+		end
+
+		local dir = fn.fnamemodify(path, ":h")
+		if fn.isdirectory(dir) == 1 then
+			vim.cmd("lcd " .. fn.fnameescape(dir))
+		end
 	end,
 })
 
--- 当回到 Neovim、光标停留或缓冲区进入时检查文件变化
-vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "FocusGained" }, {
-	pattern = "*",
-	callback = function()
-		vim.cmd("checktime") -- 检测文件是否被外部修改
+autocmd("BufReadPost", {
+	group = group,
+	desc = "Restore the last edited line",
+	callback = function(event)
+		if event.buf ~= api.nvim_get_current_buf() or vim.bo[event.buf].buftype ~= "" then
+			return
+		end
+
+		local row = fn.line([['"]])
+		if row > 1 and row <= fn.line("$") then
+			vim.cmd([[normal! g'"]])
+		end
 	end,
 })
 
--- 文件被重新读取后刷新语法高亮
-vim.api.nvim_create_autocmd("BufReadPost", {
-	pattern = "*.md", -- 只对 markdown 生效
+autocmd("TermOpen", {
+	group = group,
+	pattern = "term://*",
+	desc = "Enter input mode when a terminal opens",
+	command = "startinsert",
+})
+
+-- File types
+autocmd({ "BufRead", "BufNewFile" }, {
+	group = group,
+	pattern = "*.json",
+	desc = "Allow comments in JSON files",
+	command = "setlocal filetype=jsonc",
+})
+
+autocmd("BufReadPost", {
+	group = group,
+	pattern = "*.md",
+	desc = "Refresh Markdown highlighting after reading a file",
 	callback = function()
-		-- 重新加载 markdown syntax
 		vim.cmd("runtime! syntax/markdown.vim")
-		-- Tree-sitter 高亮刷新
-		local ok, _ = pcall(require, "nvim-treesitter.configs")
-		if ok then
+		-- Only older Tree-sitter setups expose this command.
+		if fn.exists(":TSBufEnable") == 2 then
 			vim.cmd("TSBufEnable highlight")
 		end
 	end,
 })
 
--- 可选：当文件外部修改并自动加载时显示提示
-vim.api.nvim_create_autocmd("FileChangedShellPost", {
-	pattern = "*",
+-- Editing feedback
+autocmd("TextYankPost", {
+	group = group,
+	desc = "Highlight yanked text briefly",
 	callback = function()
-		print("⚡ 文件已被外部修改并重新加载")
+		local hl = vim.hl or vim.highlight
+		local highlight = hl.hl_op or hl.on_yank
+		highlight({ higroup = "IncSearch", timeout = 100 })
+	end,
+})
+
+-- External file changes
+autocmd({ "BufEnter", "CursorHold", "FocusGained" }, {
+	group = group,
+	desc = "Check for changes made outside Neovim",
+	command = "checktime",
+})
+
+autocmd("FileChangedShellPost", {
+	group = group,
+	desc = "Report external file changes",
+	callback = function(event)
+		vim.notify("检测到外部文件变更：" .. event.file)
 	end,
 })

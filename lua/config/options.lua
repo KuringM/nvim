@@ -63,26 +63,6 @@ opt.directory = { backup, "." }
 opt.undodir = { undo, "." }
 opt.undofile = true
 
--- Cursor position
-local group = vim.api.nvim_create_augroup("ConfigOptions", { clear = true })
-vim.api.nvim_create_autocmd("BufReadPost", {
-	group = group,
-	desc = "Restore the last edited line",
-	callback = function()
-		local row = fn.line([['"]])
-		if row > 1 and row <= fn.line("$") then
-			vim.cmd([[normal! g'"]])
-		end
-	end,
-})
-
--- Built-in terminal
-vim.api.nvim_create_autocmd("TermOpen", {
-	group = group,
-	pattern = "term://*",
-	command = "startinsert",
-})
-
 -- Create the machine-specific config from the template only if it is missing.
 local uv = vim.uv or vim.loop
 local lua_dir = vim.fs.joinpath(fn.stdpath("config"), "lua")
