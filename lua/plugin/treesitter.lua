@@ -1,51 +1,41 @@
-local config = {}
+-- https://github.com/romus204/tree-sitter-manager.nvim
+-- A lightweight Tree-sitter parser manager for Neovim.
 
--- Nvim Treesitter configurations and abstraction layer
-config.treesitter = {
+local function cli_build_command()
+	if vim.fn.executable("tree-sitter") == 0 and vim.fn.executable("brew") == 1 then
+		return "brew install tree-sitter-cli"
+	end
+end
+
+return {
 	"romus204/tree-sitter-manager.nvim",
-	dependencies = {},
 	lazy = false,
-	build = {
-		"brew install tree-sitter",
-		"brew install tree-sitter-cli",
-	},
+	build = cli_build_command(),
 	opts = {
+		-- Use Neovim's bundled parsers even when another language depends on them.
+		assume_installed = {
+			"c",
+			"lua",
+			"markdown",
+			"markdown_inline",
+			"query",
+			"vim",
+			"vimdoc",
+		},
+
+		-- Install these at startup and fetch other languages on first use.
 		ensure_installed = {
 			"bash",
-			"c",
 			"cpp",
 			"css",
 			"html",
 			"javascript",
 			"json",
-			"lua",
-			"markdown",
-			"markdown_inline",
 			"python",
-			"query",
 			"toml",
 			"typescript",
-			"vim",
-			"vimdoc",
 			"yaml",
 		},
-
 		auto_install = true,
-		highlight = true,
-
-		-- Neovim 自带的 parser，不需要重复自动安装
-		noauto_install = {
-			"c",
-			"lua",
-			"markdown",
-			"markdown_inline",
-			"query",
-			"vim",
-			"vimdoc",
-		},
 	},
-}
-
-return {
-	config.treesitter,
 }
