@@ -5,6 +5,7 @@
 # ... but these:
 !/README.md
 !/.gitignore
+!/.luarc.json
 !/pythonx/
 /pythonx/__pycache__
 !/UltiSnips/
