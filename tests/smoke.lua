@@ -92,20 +92,16 @@ package.loaded["nvim-treesitter"] = {
 }
 local installed = { markdown = true }
 local started
-local bash_query = true
+local aliases = {}
+local queries = { bash = true, json = true }
 vim.treesitter = {
 	language = {
-		register = function(lang, ft)
-			assert(lang == "bash" and ft == "sh")
-			vim.treesitter.language.get_lang = function(name)
-				return name == ft and lang or name
-			end
-		end,
-		get_lang = identity,
+		register = function(lang, ft) aliases[ft] = lang end,
+		get_lang = function(ft) return aliases[ft] or ft end,
 	},
 	query = { get = function(lang, kind)
-		assert(lang == "bash" and kind == "highlights")
-		return bash_query
+		assert(kind == "highlights")
+		return queries[lang]
 	end },
 	start = function(_, lang)
 		assert(installed[lang])
@@ -118,11 +114,22 @@ vim.api.nvim_buf_is_loaded = function() return true end
 seen["nvim-treesitter/nvim-treesitter"].config()
 events.FileType({ buf = 1 })
 assert(#requests == 1 and #requests[1] == 10 and vim.bo[1].syntax == "markdown")
+assert(vim.treesitter.language.get_lang("jsonc") == "json")
 vim.bo[1].filetype = "jsonc"
 events.FileType({ buf = 1 })
+assert(vim.bo[1].syntax == "jsonc")
 installed.json = true
 callbacks[1]()
-assert(#requests == 1 and started == "json")
+assert(#requests == 1 and started == "json" and vim.bo[1].syntax == "")
+for _, ft in ipairs({ "json", "jsonc" }) do
+	vim.bo[1].filetype = ft
+	queries.json = nil
+	events.FileType({ buf = 1 })
+	assert(vim.bo[1].syntax == ft and vim.bo[1].filetype == ft and #requests == 1)
+	queries.json = true
+	events.FileType({ buf = 1 })
+	assert(started == "json" and vim.bo[1].syntax == "")
+end
 -- Keep the sh filetype for LSP while selecting the Bash parser for highlighting.
 vim.bo[1].filetype = "sh"
 events.FileType({ buf = 1 })
@@ -130,7 +137,7 @@ assert(vim.bo[1].syntax == "sh" and requests[2][1] == "bash")
 installed.bash = true
 callbacks[2]()
 assert(started == "bash" and vim.bo[1].filetype == "sh" and vim.bo[1].syntax == "")
-bash_query = nil
+queries.bash = nil
 events.FileType({ buf = 1 })
 assert(vim.bo[1].syntax == "sh" and #requests == 2)
 vim.bo[1].filetype = "rust"

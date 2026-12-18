@@ -15,17 +15,16 @@ local defaults = {
 }
 
 local function language(buf)
-	local ft = vim.bo[buf].filetype
-	return ft == "jsonc" and "json" or vim.treesitter.language.get_lang(ft)
+	return vim.treesitter.language.get_lang(vim.bo[buf].filetype)
 end
 
 local function highlight(buf, lang)
 	local ok = pcall(vim.treesitter.start, buf, lang)
-	if lang == "bash" then
+	if lang == "bash" or lang == "json" then
 		-- A parser can start without highlight queries and clear Vim syntax.
 		local valid, query = pcall(vim.treesitter.query.get, lang, "highlights")
 		if not ok or not valid or not query then
-			vim.bo[buf].syntax = "sh"
+			vim.bo[buf].syntax = lang == "bash" and "sh" or vim.bo[buf].filetype
 		end
 	end
 
@@ -37,8 +36,9 @@ local function highlight(buf, lang)
 end
 
 local function setup_treesitter()
-	-- Neovim detects shell scripts as sh, but the parser and queries use bash.
+	-- Share parser aliases with :InspectTree and plugins without changing filetypes.
 	vim.treesitter.language.register("bash", "sh")
+	vim.treesitter.language.register("json", "jsonc")
 
 	local ts = require("nvim-treesitter")
 	local pending = {}
