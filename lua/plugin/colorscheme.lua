@@ -22,12 +22,17 @@ local function setup_deus()
 end
 
 return {
+	-- https://github.com/theniceboy/nvim-deus
+	-- Use Deus as the default Neovim color scheme.
 	{
 		"theniceboy/nvim-deus",
 		lazy = false,
 		priority = 1000,
 		config = setup_deus,
 	},
+
+	-- https://github.com/nvim-zh/colorful-winsep.nvim
+	-- Highlight the active window with colored separators.
 	{
 		"nvim-zh/colorful-winsep.nvim",
 		event = "WinNew",
