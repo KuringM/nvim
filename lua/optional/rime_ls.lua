@@ -1,5 +1,7 @@
 local function contains_unacceptable_character(content)
-	if content == nil then return true end
+	if content == nil then
+		return true
+	end
 	local ignored_head_number = false
 	for i = 1, #content do
 		local b = string.byte(content, i)
@@ -20,25 +22,24 @@ end
 local M = {}
 
 function M.is_rime_item(item)
-	if item == nil or item.source_name ~= 'LSP' then return false end
+	if item == nil or item.source_name ~= "LSP" then
+		return false
+	end
 	local client = vim.lsp.get_client_by_id(item.client_id)
-	return client ~= nil and client.name == 'rime_ls'
+	return client ~= nil and client.name == "rime_ls"
 end
 
 function M.rime_item_acceptable(item)
-	return
-			not contains_unacceptable_character(item.label)
-			or
-			item.label:match("%d%d%d%d%-%d%d%-%d%d %d%d:%d%d:%d%d$")
+	return not contains_unacceptable_character(item.label) or item.label:match("%d%d%d%d%-%d%d%-%d%d %d%d:%d%d:%d%d$")
 end
 
 function M.rime_status_icon()
-	return vim.g.rime_enabled and 'ㄓ' or ''
+	return vim.g.rime_enabled and "ㄓ" or ""
 end
 
 function M.get_n_rime_item_index(n, items)
 	if items == nil then
-		items = require('blink.cmp.completion.list').items
+		items = require("blink.cmp.completion.list").items
 	end
 	local result = {}
 	if items == nil or #items == 0 then

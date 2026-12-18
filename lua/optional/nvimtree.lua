@@ -76,7 +76,6 @@ return {
 				map("n", "?", api.tree.toggle_help, opts("Help"))
 				map("n", "q", api.tree.close, opts("Quit"))
 				map("n", "X", api.node.run.system, opts("System Execute"))
-
 			end,
 		})
 	end,

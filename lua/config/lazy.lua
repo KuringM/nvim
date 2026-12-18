@@ -5,8 +5,12 @@ local function bootstrap()
 	local path = vim.fs.joinpath(fn.stdpath("data"), "lazy", "lazy.nvim")
 	if not uv.fs_stat(path) then
 		local output = fn.system({
-			"git", "clone", "--filter=blob:none", "--branch=stable",
-			"https://github.com/folke/lazy.nvim.git", path,
+			"git",
+			"clone",
+			"--filter=blob:none",
+			"--branch=stable",
+			"https://github.com/folke/lazy.nvim.git",
+			path,
 		})
 		if vim.v.shell_error ~= 0 then
 			-- Let init.lua report the error and continue loading local scripts.
