@@ -4,21 +4,12 @@ vim.g.maplocalleader = "\\"
 local map = vim.keymap.set
 local nvo = { "n", "v", "o" }
 
--- Share the Colemak layout across cursor movement, window focus and layout.
-local directions = {
-	{ key = "u", motion = "k", move = "up", focus = "above", edge = "top" },
-	{ key = "e", motion = "j", move = "down", focus = "below", edge = "bottom" },
-	{ key = "n", motion = "h", move = "left", focus = "to the left", edge = "far left" },
-	{ key = "i", motion = "l", move = "right", focus = "to the right", edge = "far right" },
-}
-
-for _, dir in ipairs(directions) do
-	map(nvo, dir.key, dir.motion, { desc = "Move " .. dir.move })
-	map(nvo, "<leader>" .. dir.key, "<C-W>" .. dir.motion, { desc = "Focus window " .. dir.focus })
-	map(nvo, "sm" .. dir.key, "<C-W>" .. dir.motion:upper(), { desc = "Move window to " .. dir.edge })
-end
-
--- Extended motions
+-- Colemak navigation. Keep mappings non-recursive so the right-hand keys
+-- retain their built-in meanings even when mapped elsewhere.
+map(nvo, "u", "k", { desc = "Move up" })
+map(nvo, "e", "j", { desc = "Move down" })
+map(nvo, "n", "h", { desc = "Move left" })
+map(nvo, "i", "l", { desc = "Move right" })
 map(nvo, "U", "5k", { desc = "Move up five lines" })
 map(nvo, "E", "5j", { desc = "Move down five lines" })
 map(nvo, "N", "0", { desc = "Go to line start" })
@@ -73,9 +64,17 @@ map(nvo, "si", "<Cmd>belowright vsplit<CR>", { desc = "Split right" })
 
 -- Window navigation and layout
 map(nvo, "<leader>w", "<C-W>w", { desc = "Focus next window" })
+map(nvo, "<leader>u", "<C-W>k", { desc = "Focus window above" })
+map(nvo, "<leader>e", "<C-W>j", { desc = "Focus window below" })
+map(nvo, "<leader>n", "<C-W>h", { desc = "Focus window to the left" })
+map(nvo, "<leader>i", "<C-W>l", { desc = "Focus window to the right" })
 map(nvo, "sh", "<C-W>K", { desc = "Move window to top" })
 map(nvo, "sv", "<C-W>H", { desc = "Move window to far left" })
 map(nvo, "sr", "<C-W>x", { desc = "Exchange windows" })
+map(nvo, "smu", "<C-W>K", { desc = "Move window to top" })
+map(nvo, "sme", "<C-W>J", { desc = "Move window to bottom" })
+map(nvo, "smn", "<C-W>H", { desc = "Move window to far left" })
+map(nvo, "smi", "<C-W>L", { desc = "Move window to far right" })
 
 -- Window resizing
 map(nvo, "<up>", ":res +5<CR>", { desc = "Increase window height" })
