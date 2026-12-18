@@ -3,7 +3,7 @@
 
 return {
 	"catgoose/nvim-colorizer.lua",
-	main = "colorizer",
+	event = "BufReadPre",
 	opts = {
 		options = {
 			parsers = {

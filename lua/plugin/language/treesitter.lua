@@ -2,8 +2,16 @@
 -- Nvim Treesitter configurations and abstraction layer
 
 local defaults = {
-	"bash", "cpp", "css", "html", "javascript",
-	"json", "python", "toml", "typescript", "yaml",
+	"bash",
+	"cpp",
+	"css",
+	"html",
+	"javascript",
+	"json",
+	"python",
+	"toml",
+	"typescript",
+	"yaml",
 }
 
 local function language(buf)

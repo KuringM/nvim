@@ -121,8 +121,17 @@ return {
 	branch = "release",
 	init = function()
 		vim.g.coc_global_extensions = {
-			"coc-explorer", "coc-snippets", "coc-translator", "coc-vimtex",
-			"coc-clangd", "coc-css", "coc-html", "coc-json", "coc-lua", "coc-vimlsp", "coc-yaml",
+			"coc-explorer",
+			"coc-snippets",
+			"coc-translator",
+			"coc-vimtex",
+			"coc-clangd",
+			"coc-css",
+			"coc-html",
+			"coc-json",
+			"coc-lua",
+			"coc-vimlsp",
+			"coc-yaml",
 		}
 	end,
 	config = setup_coc,

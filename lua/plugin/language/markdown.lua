@@ -50,10 +50,10 @@ return {
 		end,
 	},
 
-	-- https://github.com/bullets-vim/bullets.vim
-	-- 🔫 Bullets.vim is a Vim/NeoVim plugin for automated bullet lists.
+	-- https://github.com/bullets-vim/bullets.nvim
+	-- 🔫 Bullets.vim ported to a native Lua Neovim Plugin
 	{
-		"bullets-vim/bullets.vim",
+		"bullets-vim/bullets.nvim",
 		ft = { "markdown", "text" },
 	},
 

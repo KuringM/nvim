@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # Run explicitly for the desired NVIM_APPNAME. Never install packages at startup.
 set -eu
 
