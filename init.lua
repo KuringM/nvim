@@ -11,10 +11,11 @@ load_module("config.options")
 load_module("config.keymaps")
 load_module("config.autocmd")
 
+-- Register normalization before Conform installs its save hook.
+load_module("script.markdown")
 load_module("config.lazy")
 
 -- Custom scripts
 load_module("script.compile_run")
 load_module("script.sortABC")
-load_module("script.TurnCP2EP")
 load_module("script.im-select")
