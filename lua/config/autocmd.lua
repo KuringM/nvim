@@ -46,26 +46,8 @@ autocmd("TermOpen", {
 	command = "startinsert",
 })
 
--- File types
-autocmd({ "BufRead", "BufNewFile" }, {
-	group = group,
-	pattern = "*.json",
-	desc = "Allow comments in JSON files",
-	command = "setlocal filetype=jsonc",
-})
-
-autocmd("BufReadPost", {
-	group = group,
-	pattern = "*.md",
-	desc = "Refresh Markdown highlighting after reading a file",
-	callback = function()
-		vim.cmd("runtime! syntax/markdown.vim")
-		-- Only older Tree-sitter setups expose this command.
-		if fn.exists(":TSBufEnable") == 2 then
-			vim.cmd("TSBufEnable highlight")
-		end
-	end,
-})
+-- Detect JSON with comments before FileType handlers run.
+vim.filetype.add({ extension = { json = "jsonc" } })
 
 -- Editing feedback
 autocmd("TextYankPost", {
